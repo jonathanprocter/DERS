@@ -1,13 +1,14 @@
 import Link from "next/link";
 import { getSpec } from "@/questions";
 import { scoreInstrument, interpretFromCutoffs } from "@/lib/scoring";
+import { toEasternTime } from "@/lib/database";
 
 export default function Results() {
   if (typeof window === "undefined") return null;
-  
+
   const slug = sessionStorage.getItem("assessment_slug") || "";
   const answersRaw = sessionStorage.getItem("assessment_answers") || "{}";
-  
+
   let answers: Record<string, number> = {};
   try {
     answers = JSON.parse(answersRaw);
@@ -15,7 +16,7 @@ export default function Results() {
     console.error("Error parsing answers:", error);
     answers = {};
   }
-  
+
   const spec = getSpec(slug);
 
   if (!spec) {
@@ -58,7 +59,10 @@ export default function Results() {
   return (
     <main className="max-w-3xl mx-auto p-6">
       <div className="card">
-        <h1 className="text-2xl font-semibold mb-2">Results</h1>
+        <h1 className="text-2xl font-semibold mb-6">{spec.title} Results</h1>
+        <div className="mb-4 text-sm text-gray-600">
+          Completed: {toEasternTime(new Date())}
+        </div>
         <div className="mt-4 space-y-2">
           <p><strong>Assessment:</strong> {spec.title}</p>
           <p><strong>Score:</strong> {overall.toFixed(2)}</p>

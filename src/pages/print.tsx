@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { getSpec } from "@/questions";
 import { scoreInstrument, interpretFromCutoffs } from "@/lib/scoring";
+import { toEasternTime } from "@/lib/database";
 
 type NarrativeState = { loading: boolean; text: string; error?: string };
 
@@ -86,21 +87,16 @@ export default function Print() {
           </div>
         </header>
         <h1 className="print-title">{spec.title}</h1>
-        <div className="print-grid">
-          <div>
-            <div className="print-label">Overall Score</div>
-            <div className="print-value">{overall.toFixed(2)}</div>
+        <div className="print-grid print-grid-2">
+            <div className="print-stat">
+              <div className="print-label">Assessment</div>
+              <div className="print-value">{spec.title}</div>
+            </div>
+            <div className="print-stat">
+              <div className="print-label">Date & Time (EST/EDT)</div>
+              <div className="print-value">{toEasternTime(new Date())}</div>
+            </div>
           </div>
-          <div>
-            <div className="print-label">Interpretation</div>
-            <div className="print-value">{interp ? interp.label : "—"}</div>
-            {interp?.note && <div className="print-note">{interp.note}</div>}
-          </div>
-          <div>
-            <div className="print-label">Items Answered</div>
-            <div className="print-value">{Object.keys(answers).length}</div>
-          </div>
-        </div>
       </section>
 
       {/* Page 2: Domains table */}

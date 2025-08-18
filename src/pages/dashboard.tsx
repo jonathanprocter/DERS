@@ -1,7 +1,7 @@
-
+import { getSpec } from "@/questions";
+import { toEasternTime } from "@/lib/database";
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ensureSession } from "../lib/session";
 
 interface SavedAssessment {
   id: number;
@@ -17,16 +17,16 @@ export default function Dashboard() {
 
   useEffect(() => {
     if (typeof window === "undefined") return;
-    
+
     const loadAssessments = async () => {
       try {
         const sessionId = ensureSession();
         const response = await fetch(`/api/assessments?sessionId=${sessionId}`);
-        
+
         if (!response.ok) {
           throw new Error('Failed to load assessments');
         }
-        
+
         const data = await response.json();
         setAssessments(data || []);
       } catch (err) {
@@ -91,17 +91,17 @@ export default function Dashboard() {
                       {assessment.assessment_slug.replace(/-/g, ' ')}
                     </h3>
                     <p className="text-sm text-gray-600">
-                      Completed: {new Date(assessment.completed_at).toLocaleDateString()}
+                      Completed: {toEasternTime(new Date(assessment.completed_at))}
                     </p>
                   </div>
                   <div className="flex gap-2">
-                    <Link 
+                    <Link
                       href={`/results?from=database&id=${assessment.id}`}
                       className="btn btn-sm btn-secondary"
                     >
                       View Results
                     </Link>
-                    <Link 
+                    <Link
                       href={`/${assessment.assessment_slug}`}
                       className="btn btn-sm btn-primary"
                     >
@@ -109,7 +109,7 @@ export default function Dashboard() {
                     </Link>
                   </div>
                 </div>
-                
+
                 {Object.keys(assessment.scores).length > 0 && (
                   <div className="mt-3 flex flex-wrap gap-2">
                     {Object.entries(assessment.scores).map(([key, value]) => (

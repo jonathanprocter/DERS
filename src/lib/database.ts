@@ -43,6 +43,25 @@ export interface AssessmentResult {
   };
 }
 
+// Utility function to convert any date to Eastern Time
+export function toEasternTime(date: Date): string {
+  return new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/New_York',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    timeZoneName: 'short'
+  }).format(date);
+}
+
+// Get current time in Eastern timezone
+export function getEasternTime(): Date {
+  return new Date();
+}
+
 export async function initDatabase(): Promise<void> {
   const pool = getPool();
   const client = await pool.connect();
@@ -56,13 +75,13 @@ export async function initDatabase(): Promise<void> {
         assessment_slug VARCHAR(100) NOT NULL,
         answers JSONB NOT NULL,
         scores JSONB NOT NULL,
-        completed_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+        completed_at TIMESTAMP WITH TIME ZONE DEFAULT (NOW() AT TIME ZONE 'America/New_York'),
         user_info JSONB,
         client_name VARCHAR(255),
-        assessment_date TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+        assessment_date TIMESTAMP WITH TIME ZONE DEFAULT (NOW() AT TIME ZONE 'America/New_York'),
         findings JSONB,
-        created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
-        updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
+        created_at TIMESTAMP WITH TIME ZONE DEFAULT (NOW() AT TIME ZONE 'America/New_York'),
+        updated_at TIMESTAMP WITH TIME ZONE DEFAULT (NOW() AT TIME ZONE 'America/New_York')
       )
     `);
     
@@ -102,6 +121,7 @@ export async function saveAssessmentResult(result: AssessmentResult): Promise<nu
       RETURNING id
     `;
     
+    const easternTime = new Date().toLocaleString("en-US", {timeZone: "America/New_York"});
     const values = [
       result.session_id,
       result.assessment_slug,
@@ -109,7 +129,7 @@ export async function saveAssessmentResult(result: AssessmentResult): Promise<nu
       JSON.stringify(result.scores),
       result.user_info ? JSON.stringify(result.user_info) : null,
       result.client_name || null,
-      result.assessment_date || new Date(),
+      result.assessment_date || new Date(easternTime),
       result.findings ? JSON.stringify(result.findings) : null
     ];
     
