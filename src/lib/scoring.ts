@@ -1,4 +1,3 @@
-
 export type ScaleOption = { label: string; value: number };
 export type Item = { id: string; text: string; reverse?: boolean; weight?: number; domain?: string };
 export type Cutoff = { min: number; max: number; label: string; note?: string };

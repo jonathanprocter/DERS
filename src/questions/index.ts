@@ -1,4 +1,3 @@
-
 import qles from "./qles.json";
 import ders from "./ders.json";
 import type { InstrumentSpec } from "@/lib/scoring";
