@@ -1,4 +1,3 @@
-
 import Link from "next/link";
 import Head from "next/head";
 import { useState, useEffect } from "react";
@@ -62,22 +61,22 @@ export default function Home() {
                 <h3 className="font-medium text-slate-900 mb-2">Beck Depression Inventory</h3>
                 <p className="text-sm text-gray-600">21-item assessment for depression severity</p>
               </Link>
-              
+
               <Link href="/bai" className="block p-4 rounded-lg border border-gray-200 hover:border-slate-300 hover:shadow-sm transition-all">
                 <h3 className="font-medium text-slate-900 mb-2">Beck Anxiety Inventory</h3>
                 <p className="text-sm text-gray-600">21-item assessment for anxiety symptoms</p>
               </Link>
-              
+
               <Link href="/ders" className="block p-4 rounded-lg border border-gray-200 hover:border-slate-300 hover:shadow-sm transition-all">
                 <h3 className="font-medium text-slate-900 mb-2">DERS</h3>
                 <p className="text-sm text-gray-600">Difficulties in Emotion Regulation Scale</p>
               </Link>
-              
+
               <Link href="/pss" className="block p-4 rounded-lg border border-gray-200 hover:border-slate-300 hover:shadow-sm transition-all">
                 <h3 className="font-medium text-slate-900 mb-2">Perceived Stress Scale</h3>
                 <p className="text-sm text-gray-600">10-item stress assessment tool</p>
               </Link>
-              
+
               <Link href="/qles" className="block p-4 rounded-lg border border-gray-200 hover:border-slate-300 hover:shadow-sm transition-all">
                 <h3 className="font-medium text-slate-900 mb-2">Quality of Life Scale</h3>
                 <p className="text-sm text-gray-600">Life satisfaction assessment</p>

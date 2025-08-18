@@ -1,11 +1,9 @@
-
-
 import { useEffect, useMemo, useState, useCallback, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/router";
 import { supportedSlugs, getSpec } from "@/questions";
 import { scoreInstrument } from "@/lib/scoring";
-import { getSession, setSession } from "@/lib/session";
+import { getSession, setSession, ensureSession, saveAssessmentToDatabase } from "@/lib/session";
 import type { Answers } from "@/lib/scoring";
 import type { AddToastFunction } from "./_app";
 
@@ -103,6 +101,15 @@ export default function AssessmentPage({ addToast }: AssessmentPageProps) {
         completed: true
       });
 
+      // Save to database
+      try {
+        const sessionId = ensureSession();
+        await saveAssessmentToDatabase(sessionId, slug, answers, results);
+      } catch (error) {
+        console.error('Failed to save to database:', error);
+        // Continue anyway - data is still in sessionStorage
+      }
+
       addToast("Assessment completed successfully!", "success");
 
       // Navigate to results
@@ -113,7 +120,7 @@ export default function AssessmentPage({ addToast }: AssessmentPageProps) {
     } finally {
       setIsSubmitting(false);
     }
-  }, [spec, answers, addToast, router]);
+  }, [spec, answers, addToast, router, slug]);
 
   const goToQuestion = useCallback((index: number) => {
     if (index >= 0 && index < (spec?.items.length || 0)) {

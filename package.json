@@ -10,8 +10,10 @@
     "build:export": "STATIC_EXPORT=1 next build"
   },
   "dependencies": {
+    "@types/pg": "^8.15.5",
     "next": "^14.0.0",
     "openai": "^4.0.0",
+    "pg": "^8.16.3",
     "react": "^18.0.0",
     "react-dom": "^18.0.0",
     "react-error-boundary": "^4.1.2"
