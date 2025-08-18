@@ -1,4 +1,3 @@
-
 import { Pool } from 'pg';
 
 // Create a connection pool
@@ -10,10 +9,10 @@ function getPool(): Pool {
     if (!databaseUrl) {
       throw new Error('DATABASE_URL environment variable is not set');
     }
-    
+
     // Use connection pooling for better performance
     const poolUrl = databaseUrl.replace('.us-east-2', '-pooler.us-east-2');
-    
+
     pool = new Pool({
       connectionString: poolUrl,
       max: 10,
@@ -48,7 +47,7 @@ export interface AssessmentResult {
 export async function initDatabase(): Promise<void> {
   const pool = getPool();
   const client = await pool.connect();
-  
+
   try {
     // Create assessments table if it doesn't exist
     await client.query(`
@@ -67,23 +66,23 @@ export async function initDatabase(): Promise<void> {
         updated_at TIMESTAMP WITH TIME ZONE DEFAULT (NOW() AT TIME ZONE 'America/New_York')
       )
     `);
-    
+
     // Create indexes for faster queries
     await client.query(`
       CREATE INDEX IF NOT EXISTS idx_assessment_session 
       ON assessment_results(session_id, assessment_slug)
     `);
-    
+
     await client.query(`
       CREATE INDEX IF NOT EXISTS idx_client_name 
       ON assessment_results(client_name)
     `);
-    
+
     await client.query(`
       CREATE INDEX IF NOT EXISTS idx_assessment_date 
       ON assessment_results(assessment_date DESC)
     `);
-    
+
     console.log('Database initialized successfully');
   } catch (error) {
     console.error('Error initializing database:', error);
@@ -96,14 +95,14 @@ export async function initDatabase(): Promise<void> {
 export async function saveAssessmentResult(result: AssessmentResult): Promise<number> {
   const pool = getPool();
   const client = await pool.connect();
-  
+
   try {
     const query = `
       INSERT INTO assessment_results (session_id, assessment_slug, answers, scores, user_info, client_name, assessment_date, findings)
       VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
       RETURNING id
     `;
-    
+
     const easternTime = new Date().toLocaleString("en-US", {timeZone: "America/New_York"});
     const values = [
       result.session_id,
@@ -115,7 +114,7 @@ export async function saveAssessmentResult(result: AssessmentResult): Promise<nu
       result.assessment_date || new Date(easternTime),
       result.findings ? JSON.stringify(result.findings) : null
     ];
-    
+
     const queryResult = await client.query(query, values);
     return queryResult.rows[0].id;
   } catch (error) {
@@ -129,7 +128,7 @@ export async function saveAssessmentResult(result: AssessmentResult): Promise<nu
 export async function getAssessmentResult(sessionId: string, slug: string): Promise<AssessmentResult | null> {
   const pool = getPool();
   const client = await pool.connect();
-  
+
   try {
     const query = `
       SELECT * FROM assessment_results 
@@ -137,13 +136,13 @@ export async function getAssessmentResult(sessionId: string, slug: string): Prom
       ORDER BY completed_at DESC 
       LIMIT 1
     `;
-    
+
     const result = await client.query(query, [sessionId, slug]);
-    
+
     if (result.rows.length === 0) {
       return null;
     }
-    
+
     const row = result.rows[0];
     return {
       id: row.id,
@@ -168,16 +167,16 @@ export async function getAssessmentResult(sessionId: string, slug: string): Prom
 export async function getUserAssessments(sessionId: string): Promise<AssessmentResult[]> {
   const pool = getPool();
   const client = await pool.connect();
-  
+
   try {
     const query = `
       SELECT * FROM assessment_results 
       WHERE session_id = $1 
       ORDER BY completed_at DESC
     `;
-    
+
     const result = await client.query(query, [sessionId]);
-    
+
     return result.rows.map(row => ({
       id: row.id,
       session_id: row.session_id,
@@ -201,16 +200,16 @@ export async function getUserAssessments(sessionId: string): Promise<AssessmentR
 export async function getAssessmentsByClientName(clientName: string): Promise<AssessmentResult[]> {
   const pool = getPool();
   const client = await pool.connect();
-  
+
   try {
     const query = `
       SELECT * FROM assessment_results 
       WHERE client_name ILIKE $1 
       ORDER BY assessment_date DESC
     `;
-    
+
     const result = await client.query(query, [`%${clientName}%`]);
-    
+
     return result.rows.map(row => ({
       id: row.id,
       session_id: row.session_id,
