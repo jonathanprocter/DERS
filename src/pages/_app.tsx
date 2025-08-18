@@ -160,16 +160,7 @@ export default function App({ Component, pageProps }: AppProps) {
         {/* Theme Color for Mobile Browsers */}
         <meta name="theme-color" content="#64748b" />
 
-        {/* Preload critical fonts */}
-        <link 
-          rel="preload" 
-          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" 
-          as="style"
-        />
-        <link 
-          rel="stylesheet" 
-          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
-        />
+        
       </Head>
 
       <ErrorBoundary
