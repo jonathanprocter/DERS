@@ -1,3 +1,4 @@
+
 export type ScaleOption = { label: string; value: number };
 export type Item = { id: string; text: string; reverse?: boolean; weight?: number; domain?: string };
 export type Cutoff = { min: number; max: number; label: string; note?: string };
@@ -93,14 +94,11 @@ function getInterpretation(spec: InstrumentSpec, score: number): string {
   return "";
 }
 
-
 export function interpretFromCutoffs(score: number, cutoffs?: Cutoff[]): string {
   if (!cutoffs || !cutoffs.length) return `Score: ${score}`;
 
-  // Sort cutoffs by score in ascending order
   const sortedCutoffs = [...cutoffs].sort((a, b) => a.min - b.min);
 
-  // Find the appropriate interpretation
   for (const c of sortedCutoffs) {
     if (score >= c.min && score <= c.max) return c.label;
   }
@@ -109,11 +107,9 @@ export function interpretFromCutoffs(score: number, cutoffs?: Cutoff[]): string 
 }
 
 export function calculatePercentile(score: number, normData?: any): number {
-  // Placeholder for percentile calculation
   return 50;
 }
 
 export function calculateTScore(score: number, normData?: any): number {
-  // Placeholder for T-score calculation
   return 50;
 }
