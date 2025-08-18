@@ -1,4 +1,3 @@
-
 import bai from "./bai.json";
 import bdi from "./bdi.json";
 import pss from "./pss.json";
@@ -15,15 +14,17 @@ const registry: Record<string, InstrumentSpec> = {
 };
 
 export const supportedSlugs = Object.keys(registry);
+
 export function getSpec(slug: string): InstrumentSpec | null {
   return registry[slug] ?? null;
 }
-import bai from './bai.json';
-import bdi from './bdi.json';
-import ders from './ders.json';
-import pss from './pss.json';
-import qles from './qles.json';
 
+export function getAllSpecs(): InstrumentSpec[] {
+  return Object.values(registry);
+}
+
+// Export types for compatibility
+export type { InstrumentSpec } from "@/lib/scoring";
 export interface ScaleOption {
   value: number;
   label: string;
@@ -41,22 +42,4 @@ export interface AssessmentSpec {
   items: QuestionItem[];
   scale: ScaleOption[];
   scoring: any;
-}
-
-const assessments: Record<string, AssessmentSpec> = {
-  bai,
-  bdi,
-  ders,
-  pss,
-  qles
-};
-
-export const supportedSlugs = Object.keys(assessments);
-
-export function getSpec(slug: string): AssessmentSpec | null {
-  return assessments[slug] || null;
-}
-
-export function getAllSpecs(): AssessmentSpec[] {
-  return Object.values(assessments);
 }
