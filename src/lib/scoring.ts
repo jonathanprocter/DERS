@@ -1,4 +1,3 @@
-
 export type ScaleOption = { label: string; value: number };
 export type Item = { id: string; text: string; reverse?: boolean; weight?: number; domain?: string };
 export type Cutoff = { min: number; max: number; label: string; note?: string };
@@ -94,16 +93,33 @@ function getInterpretation(spec: InstrumentSpec, score: number): string {
   return "";
 }
 
-export function interpretFromCutoffs(score: number, cutoffs?: Cutoff[]): string {
-  if (!cutoffs || !cutoffs.length) return `Score: ${score}`;
-
-  const sortedCutoffs = [...cutoffs].sort((a, b) => a.min - b.min);
-
-  for (const c of sortedCutoffs) {
-    if (score >= c.min && score <= c.max) return c.label;
+export function interpretFromCutoffs(score: number, cutoffs: Cutoff[]): string {
+  if (!cutoffs || cutoffs.length === 0) {
+    return "No interpretation available";
   }
 
-  return `Score: ${score}`;
+  // Sort cutoffs by min value to ensure proper order
+  const sortedCutoffs = [...cutoffs].sort((a, b) => a.min - b.min);
+
+  // Find the appropriate cutoff range
+  for (const cutoff of sortedCutoffs) {
+    if (score >= cutoff.min && score <= cutoff.max) {
+      return cutoff.label;
+    }
+  }
+
+  // If no range matches exactly, find the closest one
+  const lastCutoff = sortedCutoffs[sortedCutoffs.length - 1];
+  if (score > lastCutoff.max) {
+    return lastCutoff.label;
+  }
+
+  const firstCutoff = sortedCutoffs[0];
+  if (score < firstCutoff.min) {
+    return firstCutoff.label;
+  }
+
+  return "Score out of range";
 }
 
 export function calculatePercentile(score: number, normData?: any): number {

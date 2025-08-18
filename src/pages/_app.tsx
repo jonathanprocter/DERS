@@ -3,7 +3,7 @@ import type { AppProps } from "next/app";
 import Head from "next/head";
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
-import "../styles/globals.css";
+import "../../app/globals.css";
 
 // Error Boundary Component
 import { Component, ReactNode } from "react";
@@ -217,9 +217,9 @@ export default function App({ Component, pageProps }: AppProps) {
         </a>
 
         {/* Main Application Content */}
-        <div id="main-content" className="min-h-screen">
+        <main id="main-content" className="min-h-screen">
           <Component {...pageProps} addToast={addToast} />
-        </div>
+        </main>
       </ErrorBoundary>
     </>
   );
