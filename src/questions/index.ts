@@ -14,6 +14,8 @@ const registry: Record<string, InstrumentSpec> = {
   ders: ders as InstrumentSpec,
 };
 
+export { registry };
+
 export const supportedSlugs = Object.keys(registry);
 
 export function getSpec(slug: string): InstrumentSpec | null {
