@@ -1,4 +1,16 @@
 
+export const SESSION_KEY = "assessmentSessionId";
+
+export function ensureSession(): string {
+  if (typeof window === "undefined") return "";
+  let id = window.localStorage.getItem(SESSION_KEY);
+  if (!id) { 
+    id = crypto.randomUUID(); 
+    window.localStorage.setItem(SESSION_KEY, id); 
+  }
+  return id;
+}
+
 export interface SessionData {
   [key: string]: any;
 }
@@ -15,11 +27,15 @@ export function getSession(key: string): SessionData | null {
   }
 }
 
-export function setSession(key: string, data: SessionData): void {
+export function setSession(key: string, data: SessionData | null): void {
   if (typeof window === 'undefined') return;
   
   try {
-    localStorage.setItem(`session_${key}`, JSON.stringify(data));
+    if (data === null) {
+      localStorage.removeItem(`session_${key}`);
+    } else {
+      localStorage.setItem(`session_${key}`, JSON.stringify(data));
+    }
   } catch (error) {
     console.error('Error saving session:', error);
   }
