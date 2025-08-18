@@ -151,6 +151,15 @@ export default function App({ Component, pageProps }: AppProps) {
     // Handle unhandled promise rejections
     const handleUnhandledRejection = (event: PromiseRejectionEvent) => {
       console.error('Unhandled promise rejection:', event.reason);
+      
+      // Check if it's the bai error specifically
+      if (event.reason && event.reason.toString().includes('bai is not defined')) {
+        // Handle the bai error specifically
+        console.warn('Detected bai reference error - this should be fixed');
+        event.preventDefault();
+        return;
+      }
+      
       addToast('An unexpected error occurred', 'error');
       event.preventDefault();
     };

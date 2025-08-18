@@ -32,6 +32,10 @@ export interface AssessmentResults {
 }
 
 export function scoreInstrument(spec: InstrumentSpec, answers: Answers) {
+  if (!spec || !spec.scale || !spec.items) {
+    throw new Error('Invalid assessment specification');
+  }
+  
   const reverseMax = spec.scoring?.reverseMax ?? Math.max(...spec.scale.map(s => s.value));
   const method = spec.scoring?.method ?? "sum";
   const itemScores: Record<string, number> = {};
