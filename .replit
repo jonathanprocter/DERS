@@ -27,7 +27,7 @@ args = "npm install"
 
 [[workflows.workflow.tasks]]
 task = "shell.exec"
-args = "npm run dev"
+args = "npm start"
 
 [[ports]]
 localPort = 3000
