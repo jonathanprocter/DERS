@@ -1,592 +1,330 @@
-import { useEffect, useMemo, useState, useCallback, useRef } from “react”;
-import Link from “next/link”;
-import { useRouter } from “next/router”;
-import { supportedSlugs, getSpec } from “@/questions”;
+import { useEffect, useMemo, useState, useCallback, useRef } from "react";
+import Link from "next/link";
+import { useRouter } from "next/router";
+import { supportedSlugs, getSpec } from "@/questions";
+import { scoreInstrument } from "@/lib/scoring";
+import { getSession, setSession } from "@/lib/session";
+import type { Answers } from "@/lib/scoring";
+import type { AddToastFunction } from "./_app";
 
-// Types for better TypeScript support
-interface ScaleOption {
-label: string;
-value: number;
-description?: string;
+interface AssessmentPageProps {
+  addToast: AddToastFunction;
 }
 
-interface AssessmentItem {
-id: string;
-text: string;
-category?: string;
-required?: boolean;
-}
+export default function AssessmentPage({ addToast }: AssessmentPageProps) {
+  const router = useRouter();
+  const { slug } = router.query;
+  const spec = useMemo(() => {
+    if (typeof slug !== "string") return null;
+    return getSpec(slug);
+  }, [slug]);
 
-interface AssessmentSpec {
-title: string;
-description?: string;
-items: AssessmentItem[];
-scale: ScaleOption[];
-timeEstimate?: string;
-instructions?: string;
-}
+  const [answers, setAnswers] = useState<Answers>({});
+  const [currentIndex, setCurrentIndex] = useState(0);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [hasStarted, setHasStarted] = useState(false);
+  const answersRef = useRef<Answers>({});
 
-// Custom hooks for better state management
-function useLocalStorage<T>(key: string, initialValue: T) {
-const [storedValue, setStoredValue] = useState<T>(() => {
-if (typeof window === “undefined”) return initialValue;
-try {
-const item = window.localStorage.getItem(key);
-return item ? JSON.parse(item) : initialValue;
-} catch (error) {
-console.warn(`Error reading localStorage key "${key}":`, error);
-return initialValue;
-}
-});
+  // Load saved answers on mount
+  useEffect(() => {
+    if (!spec) return;
+    const saved = getSession(spec.slug);
+    if (saved?.answers && Object.keys(saved.answers).length > 0) {
+      setAnswers(saved.answers);
+      answersRef.current = saved.answers;
+      setHasStarted(true);
+      // Find the first unanswered question
+      const firstUnanswered = spec.items.findIndex(item => !(item.id in saved.answers));
+      if (firstUnanswered !== -1) {
+        setCurrentIndex(firstUnanswered);
+      } else {
+        setCurrentIndex(spec.items.length - 1); // All answered, go to last
+      }
+    }
+  }, [spec]);
 
-const setValue = useCallback((value: T | ((val: T) => T)) => {
-try {
-const valueToStore = value instanceof Function ? value(storedValue) : value;
-setStoredValue(valueToStore);
-if (typeof window !== “undefined”) {
-window.localStorage.setItem(key, JSON.stringify(valueToStore));
-}
-} catch (error) {
-console.warn(`Error setting localStorage key "${key}":`, error);
-}
-}, [key, storedValue]);
+  // Auto-save answers
+  const saveAnswer = useCallback((questionId: string, value: number) => {
+    if (!spec) return;
 
-return [storedValue, setValue] as const;
-}
+    const newAnswers = { ...answersRef.current, [questionId]: value };
+    setAnswers(newAnswers);
+    answersRef.current = newAnswers;
 
-// Progress indicator component
-function ProgressBar({ current, total }: { current: number; total: number }) {
-const percentage = Math.round((current / total) * 100);
-
-return (
-<div className="mb-6">
-<div className="flex justify-between text-sm text-gray-600 mb-2">
-<span>Progress</span>
-<span>{current} of {total} questions answered</span>
-</div>
-<div className="w-full bg-gray-200 rounded-full h-2">
-<div
-className=“bg-slate-600 h-2 rounded-full transition-all duration-300 ease-out”
-style={{ width: `${percentage}%` }}
-role=“progressbar”
-aria-valuenow={percentage}
-aria-valuemin={0}
-aria-valuemax={100}
-aria-label={`${percentage}% complete`}
-/>
-</div>
-<div className="text-xs text-gray-500 mt-1">{percentage}% complete</div>
-</div>
-);
-}
-
-// Enhanced radio group component
-function QuestionRadioGroup({
-item,
-scale,
-value,
-onChange,
-questionNumber
-}: {
-item: AssessmentItem;
-scale: ScaleOption[];
-value: number | undefined;
-onChange: (value: number) => void;
-questionNumber: number;
-}) {
-const groupName = `question-${item.id}`;
-
-return (
-<fieldset className="border-0 p-0 m-0">
-<legend className="block font-medium text-slate-900 mb-3">
-<span className="inline-flex items-center gap-2">
-<span className="flex-shrink-0 w-6 h-6 bg-slate-100 rounded-full flex items-center justify-center text-sm font-medium">
-{questionNumber}
-</span>
-{item.text}
-{item.required && <span className="text-red-500" aria-label="required">*</span>}
-</span>
-</legend>
-
-```
-  <div className="mt-3 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-    {scale.map(({ label, value: optionValue, description }) => {
-      const isSelected = value === optionValue;
-      return (
-        <label
-          key={optionValue}
-          className={`
-            relative flex items-center gap-3 rounded-xl border-2 p-4 cursor-pointer transition-all
-            hover:border-slate-300 hover:bg-gray-50
-            focus-within:ring-2 focus-within:ring-slate-500 focus-within:ring-offset-2
-            ${isSelected 
-              ? 'border-slate-600 bg-slate-50 shadow-sm' 
-              : 'border-gray-200'
-            }
-          `}
-        >
-          <input
-            type="radio"
-            name={groupName}
-            value={optionValue}
-            checked={isSelected}
-            onChange={() => onChange(optionValue)}
-            className="sr-only"
-            aria-describedby={description ? `${groupName}-${optionValue}-desc` : undefined}
-          />
-          <div
-            className={`
-              flex-shrink-0 w-4 h-4 rounded-full border-2 transition-all
-              ${isSelected 
-                ? 'border-slate-600 bg-slate-600' 
-                : 'border-gray-300'
-              }
-            `}
-          >
-            {isSelected && (
-              <div className="w-full h-full rounded-full bg-white scale-50 transition-transform" />
-            )}
-          </div>
-          <div className="flex-1 min-w-0">
-            <span className={`block text-sm font-medium ${isSelected ? 'text-slate-900' : 'text-gray-700'}`}>
-              {label}
-            </span>
-            {description && (
-              <span
-                id={`${groupName}-${optionValue}-desc`}
-                className="block text-xs text-gray-500 mt-1"
-              >
-                {description}
-              </span>
-            )}
-          </div>
-        </label>
-      );
-    })}
-  </div>
-</fieldset>
-```
-
-);
-}
-
-// Main Assessment Component
-export default function Assessment({ slug }: { slug: string }) {
-const router = useRouter();
-const spec = useMemo(() => getSpec(slug) as AssessmentSpec | null, [slug]);
-
-// Enhanced state management
-const [answers, setAnswers] = useLocalStorage<Record<string, number>>(`assessment_${slug}_answers`, {});
-const [error, setError] = useState<string>(””);
-const [isSubmitting, setIsSubmitting] = useState(false);
-const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
-const [showConfirmDialog, setShowConfirmDialog] = useState(false);
-const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
-
-const formRef = useRef<HTMLFormElement>(null);
-const submitButtonRef = useRef<HTMLButtonElement>(null);
-
-// Validation and progress tracking
-const answeredQuestions = spec ? spec.items.filter(item => Number.isInteger(answers[item.id])) : [];
-const allAnswered = !!spec && spec.items.every(item => Number.isInteger(answers[item.id]));
-const progress = spec ? answeredQuestions.length : 0;
-const totalQuestions = spec?.items.length || 0;
-
-// Auto-save functionality
-useEffect(() => {
-if (hasUnsavedChanges) {
-const saveTimer = setTimeout(() => {
-setHasUnsavedChanges(false);
-// Auto-save could trigger an API call here if needed
-}, 1000);
-return () => clearTimeout(saveTimer);
-}
-}, [hasUnsavedChanges]);
-
-// Prevent accidental navigation away
-useEffect(() => {
-const handleBeforeUnload = (e: BeforeUnloadEvent) => {
-if (hasUnsavedChanges && progress > 0) {
-e.preventDefault();
-e.returnValue = ‘’;
-}
-};
-
-```
-const handleRouteChange = (url: string) => {
-  if (hasUnsavedChanges && progress > 0 && !url.includes('/results')) {
-    setShowConfirmDialog(true);
-    router.events.emit('routeChangeError');
-    throw 'Route change aborted by user confirmation.';
-  }
-};
-
-if (typeof window !== "undefined") {
-  window.addEventListener('beforeunload', handleBeforeUnload);
-  router.events.on('routeChangeStart', handleRouteChange);
-}
-
-return () => {
-  if (typeof window !== "undefined") {
-    window.removeEventListener('beforeunload', handleBeforeUnload);
-    router.events.off('routeChangeStart', handleRouteChange);
-  }
-};
-```
-
-}, [hasUnsavedChanges, progress, router]);
-
-// Error handling for unknown assessment
-useEffect(() => {
-if (!spec && slug) {
-setError(“Assessment not found. Please check the URL and try again.”);
-} else {
-setError(””);
-}
-}, [spec, slug]);
-
-// Enhanced answer change handler
-const handleChange = useCallback((id: string, value: number) => {
-setAnswers(prevAnswers => {
-const newAnswers = { …prevAnswers, [id]: value };
-setHasUnsavedChanges(true);
-setError(””); // Clear errors when user makes progress
-
-```
-  // Track analytics if available
-  if (typeof window !== "undefined" && (window as any).gtag) {
-    (window as any).gtag('event', 'assessment_question_answered', {
-      assessment_slug: slug,
-      question_id: id,
-      question_value: value
+    // Save to session storage
+    setSession(spec.slug, {
+      answers: newAnswers,
+      timestamp: Date.now(),
+      completed: false
     });
-  }
+  }, [spec]);
 
-  return newAnswers;
-});
-```
+  const handleAnswer = useCallback((value: number) => {
+    if (!spec) return;
 
-}, [slug]);
+    const currentItem = spec.items[currentIndex];
+    if (!currentItem) return;
 
-// Enhanced form submission
-const handleSubmit = async (e: React.FormEvent) => {
-e.preventDefault();
+    setHasStarted(true);
+    saveAnswer(currentItem.id, value);
 
-```
-if (!spec) {
-  setError("Assessment data is not available. Please try refreshing the page.");
-  return;
-}
-
-if (!allAnswered) {
-  const unansweredItems = spec.items.filter(item => !Number.isInteger(answers[item.id]));
-  setError(`Please answer all questions. Missing: ${unansweredItems.length} question(s).`);
-
-  // Focus on first unanswered question
-  const firstUnanswered = unansweredItems[0];
-  if (firstUnanswered) {
-    const element = document.querySelector(`input[name="question-${firstUnanswered.id}"]`);
-    if (element) {
-      element.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      (element as HTMLElement).focus();
+    // Auto-advance to next question
+    if (currentIndex < spec.items.length - 1) {
+      setTimeout(() => {
+        setCurrentIndex(prev => prev + 1);
+      }, 300);
     }
-  }
-  return;
-}
+  }, [currentIndex, spec, saveAnswer]);
 
-setIsSubmitting(true);
-setError("");
+  const handleSubmit = useCallback(async () => {
+    if (!spec) return;
 
-try {
-  // Save to session storage
-  if (typeof window !== "undefined") {
-    sessionStorage.setItem("assessment_slug", slug);
-    sessionStorage.setItem("assessment_answers", JSON.stringify(answers));
-    sessionStorage.setItem("assessment_completed_at", new Date().toISOString());
+    const answeredCount = Object.keys(answers).length;
+    const totalQuestions = spec.items.length;
 
-    // Clear auto-save data
-    localStorage.removeItem(`assessment_${slug}_answers`);
+    if (answeredCount < totalQuestions) {
+      addToast(`Please answer all ${totalQuestions} questions before submitting.`, "warning");
+      return;
+    }
 
-    // Track completion
-    if ((window as any).gtag) {
-      (window as any).gtag('event', 'assessment_completed', {
-        assessment_slug: slug,
-        total_questions: totalQuestions,
-        completion_time: Date.now()
+    setIsSubmitting(true);
+
+    try {
+      // Calculate scores
+      const results = scoreInstrument(spec, answers);
+
+      // Save completed session
+      setSession(spec.slug, {
+        answers,
+        results,
+        timestamp: Date.now(),
+        completed: true
       });
+
+      addToast("Assessment completed successfully!", "success");
+
+      // Navigate to results
+      await router.push("/results");
+    } catch (error) {
+      console.error("Submission error:", error);
+      addToast("There was an error processing your results. Please try again.", "error");
+    } finally {
+      setIsSubmitting(false);
     }
+  }, [spec, answers, addToast, router]);
+
+  const goToQuestion = useCallback((index: number) => {
+    if (index >= 0 && index < (spec?.items.length || 0)) {
+      setCurrentIndex(index);
+    }
+  }, [spec]);
+
+  const resetAssessment = useCallback(() => {
+    if (!spec) return;
+
+    setAnswers({});
+    answersRef.current = {};
+    setCurrentIndex(0);
+    setHasStarted(false);
+    setSession(spec.slug, null); // Clear saved data
+    addToast("Assessment reset successfully", "info");
+  }, [spec, addToast]);
+
+  // Handle invalid slug
+  if (typeof slug === "string" && !supportedSlugs.includes(slug)) {
+    return (
+      <main className="max-w-2xl mx-auto p-6">
+        <div className="card text-center">
+          <h1 className="text-2xl font-semibold mb-4">Assessment Not Found</h1>
+          <p className="text-gray-600 mb-6">
+            The assessment "{slug}" is not available.
+          </p>
+          <Link href="/assessments" className="btn btn-primary">
+            View Available Assessments
+          </Link>
+        </div>
+      </main>
+    );
   }
 
-  // Navigate to results
-  await router.push('/results');
-
-} catch (error) {
-  console.error('Error submitting assessment:', error);
-  setError("There was an error submitting your assessment. Please try again.");
-  setIsSubmitting(false);
-}
-```
-
-};
-
-// Keyboard navigation
-useEffect(() => {
-const handleKeyDown = (e: KeyboardEvent) => {
-if (e.key === ‘Enter’ && e.ctrlKey) {
-if (allAnswered && submitButtonRef.current) {
-submitButtonRef.current.click();
-}
-}
-};
-
-```
-document.addEventListener('keydown', handleKeyDown);
-return () => document.removeEventListener('keydown', handleKeyDown);
-```
-
-}, [allAnswered]);
-
-// Loading state
-if (!spec && !error) {
-return (
-<main className="max-w-3xl mx-auto p-6">
-<div className="flex items-center justify-center min-h-64">
-<div className="text-center">
-<div className="animate-spin rounded-full h-8 w-8 border-b-2 border-slate-600 mx-auto mb-4"></div>
-<p className="text-gray-600">Loading assessment…</p>
-</div>
-</div>
-</main>
-);
-}
-
-// Error state
-if (error && !spec) {
-return (
-<main className="max-w-3xl mx-auto p-6">
-<Link href="/assessments" className="inline-flex items-center text-gray-600 hover:text-gray-900 mb-4">
-<svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-<path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-</svg>
-Back to Assessments
-</Link>
-<div className="card text-center">
-<div className="w-16 h-16 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
-<svg className="w-8 h-8 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-<path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.098 16.5c-.77.833.192 2.5 1.732 2.5z" />
-</svg>
-</div>
-<h2 className="text-xl font-semibold text-gray-900 mb-2">Assessment Not Found</h2>
-<p className="text-gray-600 mb-4">{error}</p>
-<Link href="/assessments" className="btn btn-primary">
-View Available Assessments
-</Link>
-</div>
-</main>
-);
-}
-
-return (
-<>
-<main className="max-w-4xl mx-auto p-6">
-{/* Header */}
-<div className="mb-8">
-<Link 
-href="/assessments" 
-className="inline-flex items-center text-gray-600 hover:text-gray-900 mb-4 transition-colors"
->
-<svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-<path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-</svg>
-Back to Assessments
-</Link>
-
-```
-      <h1 className="text-3xl font-bold text-slate-900 mb-2">{spec!.title}</h1>
-      {spec!.description && (
-        <p className="text-gray-600 text-lg mb-4">{spec!.description}</p>
-      )}
-
-      <div className="flex flex-wrap gap-4 text-sm text-gray-500">
-        <span className="flex items-center gap-1">
-          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-          {totalQuestions} questions
-        </span>
-        {spec!.timeEstimate && (
-          <span className="flex items-center gap-1">
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-            {spec!.timeEstimate}
-          </span>
-        )}
-      </div>
-    </div>
-
-    {/* Progress Bar */}
-    <ProgressBar current={progress} total={totalQuestions} />
-
-    {/* Instructions */}
-    {spec!.instructions && (
-      <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 mb-6">
-        <p className="text-blue-800">{spec!.instructions}</p>
-      </div>
-    )}
-
-    {/* Assessment Form */}
-    <form ref={formRef} onSubmit={handleSubmit} className="space-y-8">
-      <div className="card space-y-8">
-        {spec!.items.map((item, index) => (
-          <QuestionRadioGroup
-            key={item.id}
-            item={item}
-            scale={spec!.scale}
-            value={answers[item.id]}
-            onChange={(value) => handleChange(item.id, value)}
-            questionNumber={index + 1}
-          />
-        ))}
-      </div>
-
-      {/* Error Display */}
-      {error && (
-        <div className="bg-red-50 border border-red-200 rounded-lg p-4">
-          <div className="flex items-center">
-            <svg className="w-5 h-5 text-red-600 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.964-.833-2.732 0L3.098 16.5c-.77.833.192 2.5 1.732 2.5z" />
-            </svg>
-            <p className="text-red-800">{error}</p>
+  // Loading state
+  if (!spec) {
+    return (
+      <main className="max-w-2xl mx-auto p-6">
+        <div className="card text-center">
+          <div className="animate-pulse">
+            <div className="h-6 bg-gray-200 rounded mb-4"></div>
+            <div className="h-4 bg-gray-200 rounded mb-2"></div>
+            <div className="h-4 bg-gray-200 rounded"></div>
           </div>
         </div>
-      )}
+      </main>
+    );
+  }
 
-      {/* Actions */}
-      <div className="flex flex-col sm:flex-row gap-3 justify-between items-center pt-6 border-t">
-        <div className="text-sm text-gray-500">
-          {hasUnsavedChanges && (
-            <span className="flex items-center gap-1">
-              <div className="w-2 h-2 bg-yellow-500 rounded-full animate-pulse"></div>
-              Saving changes...
-            </span>
-          )}
-        </div>
+  const currentItem = spec.items[currentIndex];
+  const progress = ((currentIndex + 1) / spec.items.length) * 100;
+  const answeredCount = Object.keys(answers).length;
+  const isLastQuestion = currentIndex === spec.items.length - 1;
+  const allAnswered = answeredCount === spec.items.length;
+  const currentAnswer = currentItem ? answers[currentItem.id] : undefined;
 
-        <div className="flex gap-3">
-          <Link href="/assessments" className="btn btn-secondary">
-            Save & Exit
+  return (
+    <main className="max-w-2xl mx-auto p-6">
+      {/* Header */}
+      <div className="mb-6">
+        <div className="flex items-center justify-between mb-4">
+          <Link href="/assessments" className="btn btn-secondary btn-sm">
+            ← Back to Assessments
           </Link>
           <button
-            ref={submitButtonRef}
-            type="submit"
-            disabled={!allAnswered || isSubmitting}
-            className="btn btn-primary disabled:opacity-50 disabled:cursor-not-allowed"
+            onClick={resetAssessment}
+            className="btn btn-secondary btn-sm"
+            disabled={!hasStarted}
           >
-            {isSubmitting ? (
-              <span className="flex items-center gap-2">
-                <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-                Processing...
-              </span>
-            ) : (
-              'View Results'
-            )}
+            Reset
           </button>
+        </div>
+
+        <h1 className="text-2xl font-semibold mb-2">{spec.title}</h1>
+
+        {/* Progress Bar */}
+        <div className="mb-4">
+          <div className="flex justify-between text-sm text-gray-600 mb-2">
+            <span>Question {currentIndex + 1} of {spec.items.length}</span>
+            <span>{answeredCount} answered</span>
+          </div>
+          <div className="w-full bg-gray-200 rounded-full h-2">
+            <div 
+              className="bg-slate-600 h-2 rounded-full transition-all duration-300"
+              style={{ width: `${progress}%` }}
+            ></div>
+          </div>
         </div>
       </div>
 
-      {/* Keyboard shortcut hint */}
-      {allAnswered && (
-        <p className="text-xs text-gray-500 text-center">
-          Press Ctrl+Enter to submit
-        </p>
+      {/* Current Question */}
+      <div className="card mb-6">
+        {currentItem && (
+          <>
+            <div className="mb-6">
+              <h2 className="text-lg font-medium mb-4">
+                {currentItem.text}
+              </h2>
+
+              {/* Answer Options */}
+              <div className="space-y-3">
+                {spec.scale.map((option) => (
+                  <button
+                    key={option.value}
+                    onClick={() => handleAnswer(option.value)}
+                    className={`w-full p-4 text-left border rounded-lg transition-all ${
+                      currentAnswer === option.value
+                        ? "border-slate-600 bg-slate-50"
+                        : "border-gray-200 hover:border-gray-300 hover:bg-gray-50"
+                    }`}
+                  >
+                    <div className="font-medium">{option.label}</div>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Navigation */}
+            <div className="flex justify-between items-center pt-4 border-t">
+              <button
+                onClick={() => goToQuestion(currentIndex - 1)}
+                disabled={currentIndex === 0}
+                className="btn btn-secondary"
+              >
+                Previous
+              </button>
+
+              <div className="flex gap-2">
+                {!isLastQuestion ? (
+                  <button
+                    onClick={() => goToQuestion(currentIndex + 1)}
+                    className="btn btn-primary"
+                    disabled={currentAnswer === undefined}
+                  >
+                    Next
+                  </button>
+                ) : (
+                  <button
+                    onClick={handleSubmit}
+                    disabled={!allAnswered || isSubmitting}
+                    className="btn btn-primary"
+                  >
+                    {isSubmitting ? "Submitting..." : "Submit Assessment"}
+                  </button>
+                )}
+              </div>
+            </div>
+          </>
+        )}
+      </div>
+
+      {/* Question Navigator */}
+      {hasStarted && (
+        <div className="card">
+          <h3 className="font-medium mb-3">Question Navigator</h3>
+          <div className="grid grid-cols-10 gap-1">
+            {spec.items.map((item, index) => {
+              const isAnswered = item.id in answers;
+              const isCurrent = index === currentIndex;
+
+              return (
+                <button
+                  key={item.id}
+                  onClick={() => goToQuestion(index)}
+                  className={`w-8 h-8 text-xs rounded transition-all ${
+                    isCurrent
+                      ? "bg-slate-600 text-white"
+                      : isAnswered
+                      ? "bg-green-100 text-green-800 hover:bg-green-200"
+                      : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                  }`}
+                  title={`Question ${index + 1}${isAnswered ? " (answered)" : ""}`}
+                >
+                  {index + 1}
+                </button>
+              );
+            })}
+          </div>
+        </div>
       )}
-    </form>
-  </main>
 
-  {/* Confirmation Dialog */}
-  {showConfirmDialog && (
-    <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-lg max-w-md w-full p-6">
-        <h3 className="text-lg font-semibold mb-4">Unsaved Changes</h3>
-        <p className="text-gray-600 mb-6">
-          You have unsaved changes. Are you sure you want to leave? Your progress will be saved automatically.
+      {/* Help Text */}
+      <div className="mt-6 text-center">
+        <p className="text-sm text-gray-600">
+          Your progress is automatically saved. You can come back to finish later.
         </p>
-        <div className="flex gap-3 justify-end">
-          <button
-            onClick={() => setShowConfirmDialog(false)}
-            className="btn btn-secondary"
-          >
-            Stay
-          </button>
-          <button
-            onClick={() => {
-              setShowConfirmDialog(false);
-              setHasUnsavedChanges(false);
-              router.push('/assessments');
-            }}
-            className="btn btn-primary"
-          >
-            Leave
-          </button>
-        </div>
       </div>
-    </div>
-  )}
-</>
-```
-
-);
+    </main>
+  );
 }
 
-// Enhanced static generation with better error handling
 export async function getStaticPaths() {
-try {
-const paths = supportedSlugs.map((slug) => ({
-params: { slug }
-}));
+  const paths = supportedSlugs.map((slug) => ({
+    params: { slug },
+  }));
 
-```
-return {
-  paths,
-  fallback: false
-};
-```
-
-} catch (error) {
-console.error(‘Error generating static paths:’, error);
-return {
-paths: [],
-fallback: false
-};
-}
-}
-
-export async function getStaticProps({ params }: { params: { slug: string } }) {
-try {
-const { slug } = params;
-
-```
-// Validate that the slug exists
-if (!supportedSlugs.includes(slug)) {
   return {
-    notFound: true
+    paths,
+    fallback: false,
   };
 }
 
-return {
-  props: {
-    slug
-  },
-  // Revalidate every hour in production
-  revalidate: 3600
-};
-```
+export async function getStaticProps({ params }: { params: { slug: string } }) {
+  const { slug } = params;
 
-} catch (error) {
-console.error(‘Error in getStaticProps:’, error);
-return {
-notFound: true
-};
-}
+  if (!supportedSlugs.includes(slug)) {
+    return {
+      notFound: true,
+    };
+  }
+
+  return {
+    props: {},
+  };
 }
