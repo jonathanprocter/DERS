@@ -32,6 +32,38 @@ export function ensureSession(): string {
 }
 
 export function getSession(assessmentSlug: string): any {
+  if (typeof window === "undefined") return null;
+  
+  const data = localStorage.getItem(`assessment_${assessmentSlug}`);
+  return data ? JSON.parse(data) : null;
+}
+
+export function setSession(assessmentSlug: string, data: any): void {
+  if (typeof window === "undefined") return;
+  
+  localStorage.setItem(`assessment_${assessmentSlug}`, JSON.stringify(data));
+}
+
+export async function saveAssessmentToDatabase(data: any): Promise<void> {
+  try {
+    const response = await fetch('/api/assessments', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(data),
+    });
+    
+    if (!response.ok) {
+      throw new Error('Failed to save assessment');
+    }
+  } catch (error) {
+    console.error('Error saving assessment:', error);
+    // Fail silently in client-side context
+  }
+}
+
+export function getSession(assessmentSlug: string): any {
   if (typeof window === "undefined") return {};
 
   try {
