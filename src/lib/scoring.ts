@@ -94,6 +94,20 @@ function getInterpretation(spec: InstrumentSpec, score: number): string {
 }
 
 
+export function interpretFromCutoffs(score: number, cutoffs?: Cutoff[]): string {
+  if (!cutoffs || !cutoffs.length) return `Score: ${score}`;
+
+  // Sort cutoffs by score in ascending order
+  const sortedCutoffs = [...cutoffs].sort((a, b) => a.min - b.min);
+
+  // Find the appropriate interpretation
+  for (const c of sortedCutoffs) {
+    if (score >= c.min && score <= c.max) return c.label;
+  }
+
+  return `Score: ${score}`;
+}
+
 export function calculatePercentile(score: number, normData?: any): number {
   // Placeholder for percentile calculation
   return 50;
