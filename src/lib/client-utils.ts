@@ -92,17 +92,22 @@ export function formatDate(date: Date): string {
 }
 
 export function getCurrentEasternTime(): string {
-  const now = new Date();
-  const easternTime = new Intl.DateTimeFormat('en-US', {
-    timeZone: 'America/New_York',
-    year: 'numeric',
-    month: '2-digit',
-    day: '2-digit',
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-    hour12: false
-  }).format(now);
+  try {
+    const now = new Date();
+    const easternTime = new Intl.DateTimeFormat('en-US', {
+      timeZone: 'America/New_York',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: false
+    }).format(now);
 
-  return easternTime;
+    return easternTime;
+  } catch (error) {
+    console.error('Error formatting date:', error);
+    return new Date().toISOString();
+  }
 }

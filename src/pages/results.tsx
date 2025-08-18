@@ -77,8 +77,18 @@ export default function Results() {
     );
   }
 
-  const { overall, domains } = scoreInstrument(spec, answers);
-  const interp = interpretFromCutoffs(overall, spec.scoring?.cutoffs || []);
+  let overall = 0;
+  let domains = {};
+  let interp = "No interpretation available";
+  
+  try {
+    const result = scoreInstrument(spec, answers);
+    overall = result.overall;
+    domains = result.domains;
+    interp = interpretFromCutoffs(overall, spec.scoring?.cutoffs || []);
+  } catch (error) {
+    console.error("Error scoring assessment:", error);
+  }
 
   return (
     <main className="max-w-3xl mx-auto p-6">

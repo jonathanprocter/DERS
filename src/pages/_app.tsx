@@ -148,12 +148,22 @@ export default function App({ Component, pageProps }: AppProps) {
     router.events.on('routeChangeComplete', handleComplete);
     router.events.on('routeChangeError', handleComplete);
 
+    // Handle unhandled promise rejections
+    const handleUnhandledRejection = (event: PromiseRejectionEvent) => {
+      console.error('Unhandled promise rejection:', event.reason);
+      addToast('An unexpected error occurred', 'error');
+      event.preventDefault();
+    };
+
+    window.addEventListener('unhandledrejection', handleUnhandledRejection);
+
     return () => {
       router.events.off('routeChangeStart', handleStart);
       router.events.off('routeChangeComplete', handleComplete);
       router.events.off('routeChangeError', handleComplete);
+      window.removeEventListener('unhandledrejection', handleUnhandledRejection);
     };
-  }, [router]);
+  }, [router, addToast]);
 
   // Toast management
   useEffect(() => {
@@ -217,7 +227,7 @@ export default function App({ Component, pageProps }: AppProps) {
         </a>
 
         {/* Main Application Content */}
-        <div id="main-content" className="min-h-screen">
+        <div id="main-content" className="min-h-screen" suppressHydrationWarning>
           <Component {...pageProps} addToast={addToast} />
         </div>
       </ErrorBoundary>
