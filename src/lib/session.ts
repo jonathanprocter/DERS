@@ -1,14 +1,17 @@
-
 export const SESSION_KEY = "assessmentSessionId";
 
+// Ensure a session exists and return the session ID
 export function ensureSession(): string {
-  if (typeof window === "undefined") return "";
-  let id = window.localStorage.getItem(SESSION_KEY);
-  if (!id) { 
-    id = crypto.randomUUID(); 
-    window.localStorage.setItem(SESSION_KEY, id); 
+  if (typeof window === "undefined") {
+    throw new Error("ensureSession can only be called on the client side");
   }
-  return id;
+
+  let sessionId = sessionStorage.getItem("session_id");
+  if (!sessionId) {
+    sessionId = crypto.randomUUID();
+    sessionStorage.setItem("session_id", sessionId);
+  }
+  return sessionId;
 }
 
 export interface SessionData {
@@ -17,7 +20,7 @@ export interface SessionData {
 
 export function getSession(key: string): SessionData | null {
   if (typeof window === 'undefined') return null;
-  
+
   try {
     const stored = localStorage.getItem(`session_${key}`);
     return stored ? JSON.parse(stored) : null;
@@ -29,7 +32,7 @@ export function getSession(key: string): SessionData | null {
 
 export function setSession(key: string, data: SessionData | null): void {
   if (typeof window === 'undefined') return;
-  
+
   try {
     if (data === null) {
       localStorage.removeItem(`session_${key}`);
@@ -84,7 +87,7 @@ export async function loadAssessmentFromDatabase(
 ): Promise<{ answers: Record<string, number>; scores: Record<string, number>; userInfo?: Record<string, any> } | null> {
   try {
     const response = await fetch(`/api/assessments?sessionId=${sessionId}&slug=${assessmentSlug}`);
-    
+
     if (!response.ok) {
       if (response.status === 404) {
         return null;
@@ -107,7 +110,7 @@ export async function loadAssessmentFromDatabase(
 
 export function clearSession(key: string): void {
   if (typeof window === 'undefined') return;
-  
+
   try {
     localStorage.removeItem(`session_${key}`);
   } catch (error) {
@@ -117,9 +120,9 @@ export function clearSession(key: string): void {
 
 export function getAllSessions(): Record<string, SessionData> {
   if (typeof window === 'undefined') return {};
-  
+
   const sessions: Record<string, SessionData> = {};
-  
+
   try {
     for (let i = 0; i < localStorage.length; i++) {
       const key = localStorage.key(i);
@@ -134,6 +137,6 @@ export function getAllSessions(): Record<string, SessionData> {
   } catch (error) {
     console.error('Error reading all sessions:', error);
   }
-  
+
   return sessions;
 }
