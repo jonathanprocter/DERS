@@ -53,27 +53,6 @@ export function setSession(assessmentSlug: string, data: any): void {
   }
 }
 
-export async function saveAssessmentToDatabase(data: any): Promise<void> {
-  try {
-    const response = await fetch('/api/assessments', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(data),
-    });
-
-    if (!response.ok) {
-      throw new Error(`HTTP error! status: ${response.status}`);
-    }
-
-    return await response.json();
-  } catch (error) {
-    console.error('Error saving assessment to database:', error);
-    throw error;
-  }
-}
-
 export function formatDate(date: Date): string {
   return toEasternTime(date);
 }

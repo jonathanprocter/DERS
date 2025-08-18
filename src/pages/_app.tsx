@@ -3,7 +3,7 @@ import type { AppProps } from "next/app";
 import Head from "next/head";
 import { useRouter } from "next/router";
 import { useEffect, useState } from "react";
-import "../../app/globals.css";
+import "../styles/globals.css";
 
 // Error Boundary Component
 import { Component, ReactNode } from "react";

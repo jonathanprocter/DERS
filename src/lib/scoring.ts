@@ -39,3 +39,94 @@ export function interpretFromCutoffs(score: number, cutoffs?: Cutoff[]) {
   for (const c of cutoffs) { if (score >= c.min && score <= c.max) return { label: c.label, note: c.note ?? "" }; }
   return null;
 }
+import type { AssessmentSpec } from '@/questions';
+
+export interface Answers {
+  [questionId: string]: number;
+}
+
+export interface ScoreResult {
+  rawScore: number;
+  interpretation: string;
+  severity?: string;
+  percentile?: number;
+  tScore?: number;
+}
+
+export interface AssessmentResults {
+  [scaleName: string]: ScoreResult;
+}
+
+export function scoreInstrument(spec: AssessmentSpec, answers: Answers): AssessmentResults {
+  if (!spec.scoring) {
+    return {
+      total: {
+        rawScore: 0,
+        interpretation: 'No scoring configuration available'
+      }
+    };
+  }
+
+  const results: AssessmentResults = {};
+
+  // Handle different scoring types
+  if (spec.scoring.type === 'sum') {
+    // Simple sum scoring
+    const score = spec.items.reduce((sum, item) => {
+      const answer = answers[item.id];
+      return sum + (typeof answer === 'number' ? answer : 0);
+    }, 0);
+
+    results.total = {
+      rawScore: score,
+      interpretation: interpretFromCutoffs(score, spec.scoring.cutoffs || [])
+    };
+  } else if (spec.scoring.scales) {
+    // Multi-scale scoring
+    for (const [scaleName, scaleConfig] of Object.entries(spec.scoring.scales)) {
+      const scaleItems = scaleConfig.items || [];
+      const score = scaleItems.reduce((sum: number, itemId: string) => {
+        const answer = answers[itemId];
+        return sum + (typeof answer === 'number' ? answer : 0);
+      }, 0);
+
+      results[scaleName] = {
+        rawScore: score,
+        interpretation: interpretFromCutoffs(score, scaleConfig.cutoffs || [])
+      };
+    }
+  }
+
+  return results;
+}
+
+export function interpretFromCutoffs(score: number, cutoffs: any[]): string {
+  if (!cutoffs || cutoffs.length === 0) {
+    return `Score: ${score}`;
+  }
+
+  // Sort cutoffs by score in ascending order
+  const sortedCutoffs = [...cutoffs].sort((a, b) => a.score - b.score);
+
+  // Find the appropriate interpretation
+  for (let i = sortedCutoffs.length - 1; i >= 0; i--) {
+    if (score >= sortedCutoffs[i].score) {
+      return sortedCutoffs[i].label;
+    }
+  }
+
+  // If score is below all cutoffs, return the lowest interpretation
+  return sortedCutoffs[0]?.label || `Score: ${score}`;
+}
+
+export function calculatePercentile(score: number, normData?: any): number {
+  // Placeholder for percentile calculation
+  // Would need normative data to implement properly
+  return 50;
+}
+
+export function calculateTScore(score: number, normData?: any): number {
+  // Placeholder for T-score calculation
+  // Would need normative data to implement properly
+  return 50;
+}
