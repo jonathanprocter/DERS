@@ -32,6 +32,15 @@ export interface AssessmentResult {
   scores: Record<string, number>;
   completed_at: Date;
   user_info?: Record<string, any>;
+  client_name?: string;
+  assessment_date: Date;
+  findings?: {
+    summary: string;
+    scores_interpretation: Record<string, string>;
+    recommendations?: string[];
+    risk_level?: 'low' | 'moderate' | 'high';
+    clinical_notes?: string;
+  };
 }
 
 export async function initDatabase(): Promise<void> {
@@ -49,15 +58,28 @@ export async function initDatabase(): Promise<void> {
         scores JSONB NOT NULL,
         completed_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
         user_info JSONB,
+        client_name VARCHAR(255),
+        assessment_date TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
+        findings JSONB,
         created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
         updated_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
       )
     `);
     
-    // Create index for faster queries
+    // Create indexes for faster queries
     await client.query(`
       CREATE INDEX IF NOT EXISTS idx_assessment_session 
       ON assessment_results(session_id, assessment_slug)
+    `);
+    
+    await client.query(`
+      CREATE INDEX IF NOT EXISTS idx_client_name 
+      ON assessment_results(client_name)
+    `);
+    
+    await client.query(`
+      CREATE INDEX IF NOT EXISTS idx_assessment_date 
+      ON assessment_results(assessment_date DESC)
     `);
     
     console.log('Database initialized successfully');
@@ -75,8 +97,8 @@ export async function saveAssessmentResult(result: AssessmentResult): Promise<nu
   
   try {
     const query = `
-      INSERT INTO assessment_results (session_id, assessment_slug, answers, scores, user_info)
-      VALUES ($1, $2, $3, $4, $5)
+      INSERT INTO assessment_results (session_id, assessment_slug, answers, scores, user_info, client_name, assessment_date, findings)
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
       RETURNING id
     `;
     
@@ -85,7 +107,10 @@ export async function saveAssessmentResult(result: AssessmentResult): Promise<nu
       result.assessment_slug,
       JSON.stringify(result.answers),
       JSON.stringify(result.scores),
-      result.user_info ? JSON.stringify(result.user_info) : null
+      result.user_info ? JSON.stringify(result.user_info) : null,
+      result.client_name || null,
+      result.assessment_date || new Date(),
+      result.findings ? JSON.stringify(result.findings) : null
     ];
     
     const queryResult = await client.query(query, values);
@@ -124,7 +149,10 @@ export async function getAssessmentResult(sessionId: string, slug: string): Prom
       answers: row.answers,
       scores: row.scores,
       completed_at: row.completed_at,
-      user_info: row.user_info
+      user_info: row.user_info,
+      client_name: row.client_name,
+      assessment_date: row.assessment_date,
+      findings: row.findings
     };
   } catch (error) {
     console.error('Error getting assessment result:', error);
@@ -154,10 +182,46 @@ export async function getUserAssessments(sessionId: string): Promise<AssessmentR
       answers: row.answers,
       scores: row.scores,
       completed_at: row.completed_at,
-      user_info: row.user_info
+      user_info: row.user_info,
+      client_name: row.client_name,
+      assessment_date: row.assessment_date,
+      findings: row.findings
     }));
   } catch (error) {
     console.error('Error getting user assessments:', error);
+    throw error;
+  } finally {
+    client.release();
+  }
+}
+
+export async function getAssessmentsByClientName(clientName: string): Promise<AssessmentResult[]> {
+  const pool = getPool();
+  const client = await pool.connect();
+  
+  try {
+    const query = `
+      SELECT * FROM assessment_results 
+      WHERE client_name ILIKE $1 
+      ORDER BY assessment_date DESC
+    `;
+    
+    const result = await client.query(query, [`%${clientName}%`]);
+    
+    return result.rows.map(row => ({
+      id: row.id,
+      session_id: row.session_id,
+      assessment_slug: row.assessment_slug,
+      answers: row.answers,
+      scores: row.scores,
+      completed_at: row.completed_at,
+      user_info: row.user_info,
+      client_name: row.client_name,
+      assessment_date: row.assessment_date,
+      findings: row.findings
+    }));
+  } catch (error) {
+    console.error('Error getting assessments by client name:', error);
     throw error;
   } finally {
     client.release();
