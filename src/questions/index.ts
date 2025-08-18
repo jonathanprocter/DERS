@@ -1,3 +1,4 @@
+
 import bai from "./bai.json";
 import bdi from "./bdi.json";
 import pss from "./pss.json";
@@ -25,6 +26,7 @@ export function getAllSpecs(): InstrumentSpec[] {
 
 // Export types for compatibility
 export type { InstrumentSpec } from "@/lib/scoring";
+
 export interface ScaleOption {
   value: number;
   label: string;
