@@ -1,4 +1,3 @@
-
 export type ScaleOption = { label: string; value: number };
 export type Item = { id: string; text: string; reverse?: boolean; weight?: number; domain?: string };
 export type Cutoff = { min: number; max: number; label: string; note?: string };
@@ -42,38 +41,58 @@ export function scoreInstrument(spec: InstrumentSpec, answers: Answers) {
   for (const item of spec.items) {
     const raw = answers[item.id];
     if (typeof raw !== "number") continue;
-    const val = item.reverse ? (reverseMax - raw) : raw;
-    const weighted = (item.weight ?? 1) * val;
-    itemScores[item.id] = weighted;
+
+    let score = raw;
+    if (item.reverse) {
+      score = reverseMax - raw;
+    }
+
+    if (item.weight) {
+      score *= item.weight;
+    }
+
+    itemScores[item.id] = score;
+
     if (item.domain) {
-      domainTotals[item.domain] = (domainTotals[item.domain] ?? 0) + weighted;
+      domainTotals[item.domain] = (domainTotals[item.domain] ?? 0) + score;
       domainCounts[item.domain] = (domainCounts[item.domain] ?? 0) + 1;
     }
   }
 
-  const total = Object.values(itemScores).reduce((a,b)=>a+b,0);
-  const denom = method === "mean" ? (Object.keys(itemScores).length || 1) : 1;
-  const overall = total / denom;
-  const domains = Object.fromEntries(Object.entries(domainTotals).map(([k,v])=>{
-    const d = method==="mean" ? (domainCounts[k]||1) : 1;
-    return [k, v/d];
-  }));
-  return { overall, domains, itemScores };
-}
-
-export function interpretFromCutoffs(score: number, cutoffs?: Cutoff[]) {
-  if (!cutoffs || !cutoffs.length) return `Score: ${score}`;
-
-  // Sort cutoffs by score in ascending order
-  const sortedCutoffs = [...cutoffs].sort((a, b) => a.min - b.min);
-
-  // Find the appropriate interpretation
-  for (const c of sortedCutoffs) {
-    if (score >= c.min && score <= c.max) return c.label;
+  let total: number;
+  if (method === "mean") {
+    const scores = Object.values(itemScores);
+    total = scores.length > 0 ? scores.reduce((a, b) => a + b, 0) / scores.length : 0;
+  } else {
+    total = Object.values(itemScores).reduce((a, b) => a + b, 0);
   }
 
-  return `Score: ${score}`;
+  const domainAverages: Record<string, number> = {};
+  for (const domain in domainTotals) {
+    domainAverages[domain] = domainTotals[domain] / domainCounts[domain];
+  }
+
+  return {
+    total,
+    itemScores,
+    domainTotals,
+    domainAverages,
+    interpretation: getInterpretation(spec, total)
+  };
 }
+
+function getInterpretation(spec: InstrumentSpec, score: number): string {
+  if (!spec.scoring?.cutoffs) return "";
+
+  for (const cutoff of spec.scoring.cutoffs) {
+    if (score >= cutoff.min && score <= cutoff.max) {
+      return cutoff.label;
+    }
+  }
+
+  return "";
+}
+
 
 export function calculatePercentile(score: number, normData?: any): number {
   // Placeholder for percentile calculation

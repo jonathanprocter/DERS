@@ -1,4 +1,3 @@
-
 // Client-side utility functions that don't depend on server-only libraries
 
 export function toEasternTime(date: Date): string {

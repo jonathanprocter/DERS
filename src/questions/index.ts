@@ -1,4 +1,3 @@
-
 import bai from "./bai.json";
 import bdi from "./bdi.json";
 import pss from "./pss.json";
