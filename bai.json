@@ -1,0 +1,61 @@
+{
+  "slug": "bai",
+  "title": "BAI (placeholder)",
+  "scale": [
+    {
+      "label": "Never",
+      "value": 0
+    },
+    {
+      "label": "Rarely",
+      "value": 1
+    },
+    {
+      "label": "Sometimes",
+      "value": 2
+    },
+    {
+      "label": "Often",
+      "value": 3
+    }
+  ],
+  "items": [
+    {
+      "id": "q1",
+      "text": "I felt calm.",
+      "reverse": true,
+      "domain": "General"
+    },
+    {
+      "id": "q2",
+      "text": "I had trouble relaxing.",
+      "reverse": false,
+      "domain": "General"
+    },
+    {
+      "id": "q3",
+      "text": "I felt hopeful about the future.",
+      "reverse": true,
+      "domain": "General"
+    },
+    {
+      "id": "q4",
+      "text": "I had difficulty sleeping.",
+      "reverse": false,
+      "domain": "General"
+    },
+    {
+      "id": "q5",
+      "text": "I felt satisfied with my life.",
+      "reverse": true,
+      "domain": "General"
+    }
+  ],
+  "scoring": {
+    "reverseMax": 3,
+    "method": "sum",
+    "domains": [
+      "General"
+    ]
+  }
+}

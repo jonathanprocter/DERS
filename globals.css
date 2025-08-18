@@ -1,0 +1,63 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: #fefce8;       /* Ivory */
+  --fg: #0f172a;       /* Deep Charcoal */
+  --primary: #64748b;  /* Dusty Blue */
+  --radius: 0.75rem;
+}
+
+html, body, #__next { height: 100%; }
+body { background: var(--bg); color: var(--fg); }
+
+@layer base {
+  * { @apply border-border; }
+  body { @apply antialiased; }
+}
+@layer components {
+  .btn {@apply inline-flex items-center justify-center rounded-2xl px-4 py-2 border border-transparent font-medium transition focus:outline-none focus:ring-2 focus:ring-offset-2;}
+  .btn-primary {@apply btn bg-primary text-white hover:opacity-90 focus:ring-primary;}
+  .card {@apply rounded-2xl shadow p-6 bg-white;}
+  .muted {@apply text-sm text-gray-600;}
+}
+
+/* PRINT STYLES */
+.print-container { max-width: 800px; margin: 0 auto; padding: 2rem; color: var(--fg); background: white; }
+.print-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+.print-brand { display: flex; gap: 0.75rem; align-items: center; }
+.brand-mark { width: 28px; height: 28px; border-radius: 8px; background: var(--primary); }
+.brand-name { font-weight: 600; font-size: 1.125rem; }
+.brand-sub { font-size: 0.875rem; color: #6b7280; }
+.print-title { font-size: 1.5rem; font-weight: 600; margin-bottom: 0.5rem; }
+.print-subtitle { font-size: 1.125rem; font-weight: 600; margin: 1rem 0 0.5rem; }
+.print-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 1rem; }
+.print-label { font-size: 0.75rem; color: #6b7280; text-transform: uppercase; letter-spacing: .04em; }
+.print-value { font-size: 1.25rem; font-weight: 600; margin-top: 0.25rem; }
+.print-note { font-size: 0.875rem; color: #374151; margin-top: .25rem; }
+.print-section { margin-top: 1rem; }
+.print-table { width: 100%; border-collapse: collapse; margin-top: .5rem; }
+.print-table th, .print-table td { text-align: left; padding: .5rem .75rem; border-bottom: 1px solid #e5e7eb; }
+.no-print { display: flex; gap: .5rem; margin-top: 1.5rem; }
+
+@media print {
+  @page { size: A4; margin: 16mm; }
+  body { background: white !important; }
+  .no-print { display: none !important; }
+  .btn, .card { box-shadow: none !important; }
+}
+
+/* MULTI-PAGE PRINT ENHANCEMENTS */
+.page { page-break-after: always; break-after: page; }
+.page:last-of-type { page-break-after: auto; }
+
+.print-prose p { margin: 0 0 0.75rem 0; line-height: 1.5; }
+.print-prose h1, .print-prose h2, .print-prose h3 { font-weight: 600; margin: 1rem 0 .5rem 0; }
+.print-prose ul { margin-left: 1rem; list-style: disc; }
+.print-prose li { margin: 0.25rem 0; }
+
+@media print {
+  @page { size: A4; margin: 14mm; }
+  .no-print { display: none !important; }
+}
