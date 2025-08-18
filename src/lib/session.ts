@@ -1,19 +1,5 @@
 export const SESSION_KEY = "assessmentSessionId";
 
-// Ensure a session exists and return the session ID
-export function ensureSession(): string {
-  if (typeof window === "undefined") {
-    throw new Error("ensureSession can only be called on the client side");
-  }
-
-  let sessionId = sessionStorage.getItem("session_id");
-  if (!sessionId) {
-    sessionId = crypto.randomUUID();
-    sessionStorage.setItem("session_id", sessionId);
-  }
-  return sessionId;
-}
-
 export interface SessionData {
   [key: string]: any;
 }

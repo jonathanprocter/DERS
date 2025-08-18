@@ -2,19 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { getSpec } from "@/questions";
 import { scoreInstrument, interpretFromCutoffs } from "@/lib/scoring";
-
-// Local timezone function
-function toEasternTime(date: Date): string {
-  return date.toLocaleString("en-US", {
-    timeZone: "America/New_York",
-    year: "numeric",
-    month: "short", 
-    day: "numeric",
-    hour: "numeric",
-    minute: "2-digit",
-    hour12: true
-  });
-}
+import { toEasternTime } from "@/lib/client-utils";
 
 type NarrativeState = { loading: boolean; text: string; error?: string };
 
