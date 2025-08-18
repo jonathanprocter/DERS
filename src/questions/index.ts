@@ -1,3 +1,7 @@
+
+import bai from "./bai.json";
+import bdi from "./bdi.json";
+import pss from "./pss.json";
 import qles from "./qles.json";
 import ders from "./ders.json";
 import type { InstrumentSpec } from "@/lib/scoring";

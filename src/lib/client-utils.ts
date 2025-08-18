@@ -1,3 +1,4 @@
+
 // Client-side utility functions that don't depend on server-only libraries
 
 export function toEasternTime(date: Date): string {
@@ -31,7 +32,17 @@ export function ensureSession(): string {
   return sessionId;
 }
 
+export function getSession(assessmentSlug: string): any {
+  if (typeof window === "undefined") return null;
 
+  try {
+    const data = localStorage.getItem(`assessment_${assessmentSlug}`);
+    return data ? JSON.parse(data) : null;
+  } catch (error) {
+    console.error('Error getting session data:', error);
+    return null;
+  }
+}
 
 export function setSession(assessmentSlug: string, data: any): void {
   if (typeof window === "undefined") return;
