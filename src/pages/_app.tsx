@@ -151,30 +151,16 @@ export default function App({ Component, pageProps }: AppProps) {
         <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
 
         {/* Default Meta Tags */}
-        <title>My Application</title>
-        <meta name="description" content="A modern web application built with Next.js" />
-        <meta name="author" content="Your Name" />
+        <title>Psychological Assessment App</title>
+        <meta name="description" content="Professional psychological assessment tools" />
 
         {/* Favicon */}
         <link rel="icon" href="/favicon.ico" />
-        <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
 
         {/* Theme Color for Mobile Browsers */}
         <meta name="theme-color" content="#64748b" />
 
-        {/* Open Graph / Facebook */}
-        <meta property="og:type" content="website" />
-        <meta property="og:title" content="My Application" />
-        <meta property="og:description" content="A modern web application built with Next.js" />
-        <meta property="og:image" content="/og-image.png" />
-
-        {/* Twitter */}
-        <meta name="twitter:card" content="summary_large_image" />
-        <meta name="twitter:title" content="My Application" />
-        <meta name="twitter:description" content="A modern web application built with Next.js" />
-        <meta name="twitter:image" content="/og-image.png" />
-
-        {/* Preload critical fonts if you have any */}
+        {/* Preload critical fonts */}
         <link 
           rel="preload" 
           href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" 
@@ -184,20 +170,12 @@ export default function App({ Component, pageProps }: AppProps) {
           rel="stylesheet" 
           href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
         />
-
-        {/* Prevent FOUC (Flash of Unstyled Content) */}
-        <style dangerouslySetInnerHTML={{
-          __html: `
-            html { visibility: hidden; }
-            html.loaded { visibility: visible; }
-          `
-        }} />
       </Head>
 
       <ErrorBoundary
         FallbackComponent={ErrorFallback}
         onReset={handleErrorReset}
-        resetKeys={[router.asPath]} // Reset when route changes
+        resetKeys={[router.asPath]}
       >
         {/* Global Loading Indicator */}
         {isLoading && <LoadingSpinner />}
@@ -217,18 +195,11 @@ export default function App({ Component, pageProps }: AppProps) {
         <main id="main-content" className="min-h-screen">
           <Component {...pageProps} addToast={addToast} />
         </main>
-
-        {/* Prevent FOUC */}
-        <script dangerouslySetInnerHTML={{
-          __html: `
-            document.documentElement.classList.add('loaded');
-          `
-        }} />
       </ErrorBoundary>
     </>
   );
 }
 
-// Optional: Export types for use in other components
+// Export types for use in other components
 export type { Toast };
 export type AddToastFunction = (message: string, type?: Toast['type']) => void;
