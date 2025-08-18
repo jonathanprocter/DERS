@@ -1,7 +1,33 @@
 import { getSpec } from "@/questions";
-import { toEasternTime } from "@/lib/utils";
 import { useEffect, useState } from "react";
 import Link from "next/link";
+
+// Local timezone function
+function toEasternTime(date: Date): string {
+  return date.toLocaleString("en-US", {
+    timeZone: "America/New_York",
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true
+  });
+}
+
+// Local session function  
+function ensureSession(): string {
+  if (typeof window === "undefined") {
+    throw new Error("ensureSession can only be called on the client side");
+  }
+
+  let sessionId = sessionStorage.getItem("session_id");
+  if (!sessionId) {
+    sessionId = crypto.randomUUID();
+    sessionStorage.setItem("session_id", sessionId);
+  }
+  return sessionId;
+}
 
 interface SavedAssessment {
   id: number;

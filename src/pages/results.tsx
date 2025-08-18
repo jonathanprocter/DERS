@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { getSpec } from "@/questions";
 import { scoreInstrument, interpretFromCutoffs } from "@/lib/scoring";
-import { toEasternTime } from "@/lib/utils";
 
 export default function Results() {
   if (typeof window === "undefined") return null;
@@ -61,7 +60,15 @@ export default function Results() {
       <div className="card">
         <h1 className="text-2xl font-semibold mb-6">{spec.title} Results</h1>
         <div className="mb-4 text-sm text-gray-600">
-          Completed: {toEasternTime(new Date())}
+          Completed: {new Date().toLocaleString("en-US", {
+            timeZone: "America/New_York",
+            year: "numeric",
+            month: "short",
+            day: "numeric",
+            hour: "numeric",
+            minute: "2-digit",
+            hour12: true
+          })}
         </div>
         <div className="mt-4 space-y-2">
           <p><strong>Assessment:</strong> {spec.title}</p>
