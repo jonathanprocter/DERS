@@ -2,8 +2,9 @@ import { NextApiRequest, NextApiResponse } from 'next';
 import { initDatabase, saveAssessmentResult, getAssessmentResult, getUserAssessments, AssessmentResult } from '../../lib/database';
 import { validateInput, AssessmentSubmissionSchema } from '@/lib/validation';
 import { env } from '@/lib/env';
+import { withRateLimit, withCORS, withErrorHandling, SecureApiRequest } from '@/lib/api-middleware';
 
-export default async function handler(req: NextApiRequest, res: NextApiResponse) {
+async function handler(req: SecureApiRequest, res: NextApiResponse) {
   try {
     // Initialize database on first request
     await initDatabase();
@@ -17,9 +18,9 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
           session_id: validatedData.sessionId,
           assessment_slug: validatedData.slug,
           answers: validatedData.answers,
-          scores: validatedData.scores,
-          completed_at: new Date(validatedData.timestamp), // Assuming timestamp is in a parseable format
-          user_info: validatedData.userInfo
+          scores: validatedData.results,
+          completed_at: new Date(validatedData.timestamp),
+          user_info: undefined
         };
 
         const id = await saveAssessmentResult(result);
@@ -56,3 +57,5 @@ export default async function handler(req: NextApiRequest, res: NextApiResponse)
     res.status(500).json({ error: 'Internal server error' });
   }
 }
+
+export default withErrorHandling(withCORS(withRateLimit()(handler)));

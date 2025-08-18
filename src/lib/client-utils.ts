@@ -31,6 +31,49 @@ export function ensureSession(): string {
   return sessionId;
 }
 
+export function getSession(assessmentSlug: string): any {
+  if (typeof window === "undefined") return {};
+
+  try {
+    const data = localStorage.getItem(`assessment_${assessmentSlug}`);
+    return data ? JSON.parse(data) : {};
+  } catch (error) {
+    console.error('Error getting session data:', error);
+    return {};
+  }
+}
+
+export function setSession(assessmentSlug: string, data: any): void {
+  if (typeof window === "undefined") return;
+
+  try {
+    localStorage.setItem(`assessment_${assessmentSlug}`, JSON.stringify(data));
+  } catch (error) {
+    console.error('Error setting session data:', error);
+  }
+}
+
+export async function saveAssessmentToDatabase(data: any): Promise<void> {
+  try {
+    const response = await fetch('/api/assessments', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(data),
+    });
+
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+
+    return await response.json();
+  } catch (error) {
+    console.error('Error saving assessment to database:', error);
+    throw error;
+  }
+}
+
 export function formatDate(date: Date): string {
   return toEasternTime(date);
 }

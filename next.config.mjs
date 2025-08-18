@@ -1,20 +1,68 @@
-import path from "path";
-const isExport = process.env.STATIC_EXPORT === "1";
-const isGH = process.env.GITHUB_PAGES === "1";
-const repo = process.env.REPO_NAME || "";
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  output: isExport ? 'export' : undefined,
-  images: { unoptimized: true },
-  // For GitHub Pages, assets live under /<repo>/
-  basePath: isExport && isGH && repo ? `/${repo}` : undefined,
-  assetPrefix: isExport && isGH && repo ? `/${repo}/` : undefined,
-  trailingSlash: isExport ? true : undefined,
-  webpack(config) {
-    config.resolve.alias = { ...(config.resolve.alias || {}), "@": path.resolve(process.cwd(), "src") };
+  reactStrictMode: true,
+  swcMinify: true,
+  
+  // Security headers
+  async headers() {
+    return [
+      {
+        source: '/api/:path*',
+        headers: [
+          {
+            key: 'Access-Control-Allow-Origin',
+            value: process.env.CORS_ORIGIN || 'http://localhost:3000',
+          },
+          {
+            key: 'Access-Control-Allow-Methods',
+            value: 'GET, POST, PUT, DELETE, OPTIONS',
+          },
+          {
+            key: 'Access-Control-Allow-Headers',
+            value: 'Content-Type, Authorization',
+          },
+          {
+            key: 'X-Content-Type-Options',
+            value: 'nosniff',
+          },
+          {
+            key: 'X-Frame-Options',
+            value: 'DENY',
+          },
+          {
+            key: 'X-XSS-Protection',
+            value: '1; mode=block',
+          },
+          {
+            key: 'Referrer-Policy',
+            value: 'strict-origin-when-cross-origin',
+          },
+        ],
+      },
+    ];
+  },
+
+  // Output configuration
+  output: process.env.STATIC_EXPORT === 'true' ? 'export' : undefined,
+  trailingSlash: process.env.STATIC_EXPORT === 'true',
+  images: {
+    unoptimized: process.env.STATIC_EXPORT === 'true',
+  },
+
+  // Webpack configuration for better builds
+  webpack: (config, { isServer }) => {
+    if (!isServer) {
+      config.resolve.fallback = {
+        ...config.resolve.fallback,
+        fs: false,
+        net: false,
+        dns: false,
+        tls: false,
+      };
+    }
     return config;
   },
-  eslint: { ignoreDuringBuilds: true },
-  typescript: { ignoreBuildErrors: true },
 };
+
 export default nextConfig;
