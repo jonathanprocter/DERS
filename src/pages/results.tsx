@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { getSpec } from "@/questions";
 import { scoreInstrument, interpretFromCutoffs } from "@/lib/scoring";
-import { toEasternTime } from "@/lib/database";
+import { toEasternTime } from "@/lib/utils";
 
 export default function Results() {
   if (typeof window === "undefined") return null;

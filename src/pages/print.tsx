@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { getSpec } from "@/questions";
 import { scoreInstrument, interpretFromCutoffs } from "@/lib/scoring";
-import { toEasternTime } from "@/lib/database";
+import { toEasternTime } from "@/lib/utils";
 
 type NarrativeState = { loading: boolean; text: string; error?: string };
 
