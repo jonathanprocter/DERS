@@ -3,6 +3,8 @@ import { getSpec } from "@/questions";
 import { scoreInstrument, interpretFromCutoffs } from "@/lib/scoring";
 import { getCurrentEasternTime } from "@/lib/client-utils";
 
+// Database operations moved to API routes
+
 export default function Results() {
   if (typeof window === "undefined") return null;
 

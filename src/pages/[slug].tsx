@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useRouter } from "next/router";
 import { supportedSlugs, getSpec } from "@/questions";
 import { scoreInstrument } from "@/lib/scoring";
-import { getSession, setSession, ensureSession, saveAssessmentToDatabase } from "@/lib/session";
+import { getSession, setSession, ensureSession, saveAssessmentToDatabase } from "@/lib/client-utils";
 import type { Answers } from "@/lib/scoring";
 import type { AddToastFunction } from "./_app";
 

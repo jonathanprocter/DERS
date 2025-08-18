@@ -1,4 +1,3 @@
-
 // Client-side utility functions that don't depend on server-only libraries
 
 export function toEasternTime(date: Date): string {
@@ -13,16 +12,22 @@ export function toEasternTime(date: Date): string {
   });
 }
 
-export function ensureSession(): string {
-  if (typeof window === "undefined") {
-    throw new Error("ensureSession can only be called on the client side");
-  }
+export function clearAnswers(assessmentSlug: string): void {
+  if (typeof window === "undefined") return;
 
-  let sessionId = sessionStorage.getItem("session_id");
+  localStorage.removeItem(`assessment_${assessmentSlug}`);
+}
+
+export function ensureSession(): string {
+  if (typeof window === "undefined") return "";
+
+  let sessionId = localStorage.getItem("session_id");
+
   if (!sessionId) {
     sessionId = crypto.randomUUID();
-    sessionStorage.setItem("session_id", sessionId);
+    localStorage.setItem("session_id", sessionId);
   }
+
   return sessionId;
 }
 
