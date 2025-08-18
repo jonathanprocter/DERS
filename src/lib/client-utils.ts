@@ -38,3 +38,51 @@ export function formatDate(date: Date): string {
 export function getCurrentEasternTime(): string {
   return toEasternTime(new Date());
 }
+
+export function getSession(slug: string): any {
+  if (typeof window === "undefined") return null;
+  
+  try {
+    const data = localStorage.getItem(`assessment_${slug}`);
+    return data ? JSON.parse(data) : null;
+  } catch {
+    return null;
+  }
+}
+
+export function setSession(slug: string, data: any): void {
+  if (typeof window === "undefined") return;
+  
+  if (data === null) {
+    localStorage.removeItem(`assessment_${slug}`);
+  } else {
+    localStorage.setItem(`assessment_${slug}`, JSON.stringify(data));
+  }
+}
+
+export async function saveAssessmentToDatabase(sessionId: string, slug: string, answers: any, results: any): Promise<void> {
+  if (typeof window === "undefined") return;
+  
+  try {
+    const response = await fetch('/api/assessments', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        sessionId,
+        slug,
+        answers,
+        results,
+        timestamp: new Date().toISOString()
+      })
+    });
+    
+    if (!response.ok) {
+      throw new Error(`Failed to save: ${response.statusText}`);
+    }
+  } catch (error) {
+    console.error('Database save failed:', error);
+    throw error;
+  }
+}
