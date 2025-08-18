@@ -139,6 +139,12 @@ export default function App({ Component, pageProps }: AppProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [toasts, setToasts] = useState<Toast[]>([]);
 
+  // Global toast function (define early to prevent initialization errors)
+  const addToast = (message: string, type: Toast['type'] = 'info') => {
+    const id = Math.random().toString(36).substr(2, 9);
+    setToasts(prev => [...prev, { id, message, type }]);
+  };
+
   // Global loading state management
   useEffect(() => {
     const handleStart = () => setIsLoading(true);
@@ -183,12 +189,6 @@ export default function App({ Component, pageProps }: AppProps) {
       return () => clearTimeout(timer);
     }
   }, [toasts]);
-
-  // Global toast function (you can access this via context if needed)
-  const addToast = (message: string, type: Toast['type'] = 'info') => {
-    const id = Math.random().toString(36).substr(2, 9);
-    setToasts(prev => [...prev, { id, message, type }]);
-  };
 
   // Enhanced error boundary reset
   const handleErrorReset = () => {
@@ -236,7 +236,7 @@ export default function App({ Component, pageProps }: AppProps) {
         </a>
 
         {/* Main Application Content */}
-        <div id="main-content" className="min-h-screen" suppressHydrationWarning>
+        <div id="main-content" className="min-h-screen">
           <Component {...pageProps} addToast={addToast} />
         </div>
       </ErrorBoundary>

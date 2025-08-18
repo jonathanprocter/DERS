@@ -111,3 +111,27 @@ export function getCurrentEasternTime(): string {
     return new Date().toISOString();
   }
 }
+
+export function saveAnswers(assessmentSlug: string, answers: Answers): void {
+  if (typeof window === "undefined") return;
+  if (!assessmentSlug || !answers) return;
+
+  try {
+    localStorage.setItem(`assessment_${assessmentSlug}`, JSON.stringify(answers));
+  } catch (error) {
+    console.warn('Failed to save answers to localStorage:', error);
+  }
+}
+
+export function loadAnswers(assessmentSlug: string): Answers {
+  if (typeof window === "undefined") return {};
+  if (!assessmentSlug) return {};
+
+  try {
+    const saved = localStorage.getItem(`assessment_${assessmentSlug}`);
+    return saved ? JSON.parse(saved) : {};
+  } catch (error) {
+    console.warn('Failed to load answers from localStorage:', error);
+    return {};
+  }
+}
