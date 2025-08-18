@@ -1,4 +1,3 @@
-
 // Client-side utility functions that don't depend on server-only libraries
 
 export function toEasternTime(date: Date): string {
@@ -22,13 +21,11 @@ export function clearAnswers(assessmentSlug: string): void {
 export function ensureSession(): string {
   if (typeof window === "undefined") return "";
 
-  let sessionId = localStorage.getItem("session_id");
-
+  let sessionId = sessionStorage.getItem("session_id");
   if (!sessionId) {
-    sessionId = crypto.randomUUID();
-    localStorage.setItem("session_id", sessionId);
+    sessionId = `session_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+    sessionStorage.setItem("session_id", sessionId);
   }
-
   return sessionId;
 }
 
@@ -90,5 +87,17 @@ export function formatDate(date: Date): string {
 }
 
 export function getCurrentEasternTime(): string {
-  return toEasternTime(new Date());
+  const now = new Date();
+  const easternTime = new Intl.DateTimeFormat('en-US', {
+    timeZone: 'America/New_York',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: false
+  }).format(now);
+
+  return easternTime;
 }

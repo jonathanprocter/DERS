@@ -56,7 +56,7 @@ export default function Results() {
   }
 
   const { overall, domains } = scoreInstrument(spec, answers);
-  const interp = interpretFromCutoffs(overall, spec.scoring?.cutoffs || undefined);
+  const interp = interpretFromCutoffs(overall, spec.scoring?.cutoffs || []);
 
   return (
     <main className="max-w-3xl mx-auto p-6">
@@ -69,7 +69,7 @@ export default function Results() {
           <p><strong>Assessment:</strong> {spec.title}</p>
           <p><strong>Score:</strong> {overall.toFixed(2)}</p>
           {interp ? (
-            <p><strong>Interpretation:</strong> {interp.label}{interp.note ? ` — ${interp.note}` : ""}</p>
+            <p><strong>Interpretation:</strong> {interp}</p>
           ) : (
             <p className="muted">No interpretation bands defined.</p>
           )}

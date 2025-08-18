@@ -73,10 +73,9 @@ export function scoreInstrument(spec: InstrumentSpec, answers: Answers) {
   }
 
   return {
-    total,
+    overall: total,
+    domains: domainAverages,
     itemScores,
-    domainTotals,
-    domainAverages,
     interpretation: getInterpretation(spec, total)
   };
 }
