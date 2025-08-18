@@ -217,9 +217,9 @@ export default function App({ Component, pageProps }: AppProps) {
         </a>
 
         {/* Main Application Content */}
-        <main id="main-content" className="min-h-screen" suppressHydrationWarning>
+        <div id="main-content" className="min-h-screen">
           <Component {...pageProps} addToast={addToast} />
-        </main>
+        </div>
       </ErrorBoundary>
     </>
   );

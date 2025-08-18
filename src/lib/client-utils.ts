@@ -21,12 +21,17 @@ export function clearAnswers(assessmentSlug: string): void {
 export function ensureSession(): string {
   if (typeof window === "undefined") return "";
 
-  let sessionId = sessionStorage.getItem("session_id");
-  if (!sessionId) {
-    sessionId = `session_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
-    sessionStorage.setItem("session_id", sessionId);
+  try {
+    let sessionId = sessionStorage.getItem("session_id");
+    if (!sessionId) {
+      sessionId = `session_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+      sessionStorage.setItem("session_id", sessionId);
+    }
+    return sessionId;
+  } catch (error) {
+    console.error('Session storage error:', error);
+    return `session_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
   }
-  return sessionId;
 }
 
 export function getSession(assessmentSlug: string): any {

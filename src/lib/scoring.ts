@@ -81,15 +81,29 @@ export function scoreInstrument(spec: InstrumentSpec, answers: Answers) {
 }
 
 function getInterpretation(spec: InstrumentSpec, score: number): string {
-  if (!spec.scoring?.cutoffs) return "";
+  if (!spec.scoring?.cutoffs) return "No interpretation available";
 
-  for (const cutoff of spec.scoring.cutoffs) {
+  // Sort cutoffs to ensure proper order
+  const sortedCutoffs = [...spec.scoring.cutoffs].sort((a, b) => a.min - b.min);
+
+  for (const cutoff of sortedCutoffs) {
     if (score >= cutoff.min && score <= cutoff.max) {
       return cutoff.label;
     }
   }
 
-  return "";
+  // Handle scores outside defined ranges
+  const lastCutoff = sortedCutoffs[sortedCutoffs.length - 1];
+  if (score > lastCutoff.max) {
+    return lastCutoff.label;
+  }
+
+  const firstCutoff = sortedCutoffs[0];
+  if (score < firstCutoff.min) {
+    return firstCutoff.label;
+  }
+
+  return "Score out of range";
 }
 
 export function interpretFromCutoffs(score: number, cutoffs: Cutoff[]): string {

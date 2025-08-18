@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { useState, useEffect } from "react";
 import { getSpec } from "@/questions";
 import { scoreInstrument, interpretFromCutoffs } from "@/lib/scoring";
 import { getCurrentEasternTime } from "@/lib/client-utils";
@@ -6,17 +7,38 @@ import { getCurrentEasternTime } from "@/lib/client-utils";
 // Database operations moved to API routes
 
 export default function Results() {
-  if (typeof window === "undefined") return null;
+  const [mounted, setMounted] = useState(false);
+  const [slug, setSlug] = useState("");
+  const [answers, setAnswers] = useState<Record<string, number>>({});
 
-  const slug = sessionStorage.getItem("assessment_slug") || "";
-  const answersRaw = sessionStorage.getItem("assessment_answers") || "{}";
+  useEffect(() => {
+    setMounted(true);
+    const assessmentSlug = sessionStorage.getItem("assessment_slug") || "";
+    const answersRaw = sessionStorage.getItem("assessment_answers") || "{}";
 
-  let answers: Record<string, number> = {};
-  try {
-    answers = JSON.parse(answersRaw);
-  } catch (error) {
-    console.error("Error parsing answers:", error);
-    answers = {};
+    try {
+      const parsedAnswers = JSON.parse(answersRaw);
+      setAnswers(parsedAnswers);
+    } catch (error) {
+      console.error("Error parsing answers:", error);
+      setAnswers({});
+    }
+    
+    setSlug(assessmentSlug);
+  }, []);
+
+  if (!mounted) {
+    return (
+      <main className="max-w-3xl mx-auto p-6">
+        <div className="card">
+          <div className="animate-pulse">
+            <div className="h-8 bg-gray-200 rounded mb-4"></div>
+            <div className="h-4 bg-gray-200 rounded mb-2"></div>
+            <div className="h-4 bg-gray-200 rounded mb-2"></div>
+          </div>
+        </div>
+      </main>
+    );
   }
 
   const spec = getSpec(slug);
