@@ -4,9 +4,18 @@ import { scoreInstrument, interpretFromCutoffs } from "@/lib/scoring";
 
 export default function Results() {
   if (typeof window === "undefined") return null;
+  
   const slug = sessionStorage.getItem("assessment_slug") || "";
   const answersRaw = sessionStorage.getItem("assessment_answers") || "{}";
-  const answers = JSON.parse(answersRaw) as Record<string, number>;
+  
+  let answers: Record<string, number> = {};
+  try {
+    answers = JSON.parse(answersRaw);
+  } catch (error) {
+    console.error("Error parsing answers:", error);
+    answers = {};
+  }
+  
   const spec = getSpec(slug);
 
   if (!spec) {
@@ -14,9 +23,29 @@ export default function Results() {
       <main className="max-w-3xl mx-auto p-6">
         <div className="card">
           <h1 className="text-2xl font-semibold mb-2">Results</h1>
-          <p className="text-red-600">Unknown assessment: {slug}</p>
+          {slug ? (
+            <p className="text-red-600">Unknown assessment: {slug}</p>
+          ) : (
+            <p className="text-red-600">No assessment data found. Please complete an assessment first.</p>
+          )}
           <div className="flex gap-3 justify-end mt-6">
-            <Link className="btn" href="/assessments">Back</Link>
+            <Link className="btn" href="/">Home</Link>
+          </div>
+        </div>
+      </main>
+    );
+  }
+
+  // Check if we have any answers
+  if (Object.keys(answers).length === 0) {
+    return (
+      <main className="max-w-3xl mx-auto p-6">
+        <div className="card">
+          <h1 className="text-2xl font-semibold mb-2">Results</h1>
+          <p className="text-red-600">No answers found for this assessment. Please complete the assessment first.</p>
+          <div className="flex gap-3 justify-end mt-6">
+            <Link className="btn" href="/">Home</Link>
+            <Link className="btn btn-primary" href={`/${slug}`}>Take Assessment</Link>
           </div>
         </div>
       </main>
@@ -53,7 +82,7 @@ export default function Results() {
           </div>
         )}
         <div className="flex gap-3 justify-end mt-6">
-          <Link href="/assessments" className="btn">Do another</Link>
+          <Link href="/" className="btn">Do another</Link>
           <Link href="/review" className="btn btn-primary">Review Answers</Link>
           <Link href="/print" className="btn btn-primary">Print PDF</Link>
         </div>
