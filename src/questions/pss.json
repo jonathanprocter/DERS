@@ -2,17 +2,17 @@
 {
   "id": "pss",
   "title": "Perceived Stress Scale (PSS-10)",
-  "description": "The Perceived Stress Scale (PSS) is a classic stress assessment instrument. The tool, while originally developed in 1983, remains a popular choice for helping us understand how different situations affect our feelings and our perceived stress.",
-  "instructions": "The questions in this scale ask you about your feelings and thoughts during the last month. In each case, you will be asked to indicate by selecting how often you felt or thought a certain way.",
+  "description": "The Perceived Stress Scale (PSS) is a 10-item self-report instrument designed to measure the degree to which situations in one's life are appraised as stressful during the last month.",
+  "instructions": "The questions in this scale ask you about your feelings and thoughts during the last month. In each case, you will be asked to indicate how often you felt or thought a certain way.",
   "scoring": {
-    "type": "custom",
-    "method": "reverse_score_and_sum",
-    "reverseItems": [4, 5, 7, 8],
-    "interpretation": "Items 4, 5, 7, and 8 are reverse scored (0=4, 1=3, 2=2, 3=1, 4=0). Then all items are summed for total score.",
+    "type": "sum",
+    "method": "sum_with_reverse",
+    "interpretation": "Items 4, 5, 7, and 8 are reverse scored. Sum all scores after reversing.",
+    "reverse_items": [4, 5, 7, 8],
     "cutoffs": [
       { "min": 0, "max": 13, "label": "Low stress" },
       { "min": 14, "max": 26, "label": "Moderate stress" },
-      { "min": 27, "max": 40, "label": "High perceived stress" }
+      { "min": 27, "max": 40, "label": "High stress" }
     ]
   },
   "responseOptions": [
@@ -35,7 +35,7 @@
     },
     {
       "id": "q3",
-      "text": "In the last month, how often have you felt nervous and 'stressed'?",
+      "text": "In the last month, how often have you felt nervous and stressed?",
       "type": "likert"
     },
     {
@@ -69,7 +69,7 @@
     },
     {
       "id": "q9",
-      "text": "In the last month, how often have you been angered because of things that were outside of your control?",
+      "text": "In the last month, how often have you been angered because of things that happened that were outside of your control?",
       "type": "likert"
     },
     {
