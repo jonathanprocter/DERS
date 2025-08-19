@@ -1,8 +1,9 @@
+
 {
   "id": "bai",
   "title": "Beck Anxiety Inventory (BAI)",
-  "description": "The Beck Anxiety Inventory (BAI) is a 21-item self-report questionnaire that measures the severity of anxiety symptoms.",
-  "instructions": "Below is a list of common symptoms of anxiety. Please carefully read each item in the list. Indicate how much you have been bothered by each symptom during the past week, including today.",
+  "description": "The Beck Anxiety Inventory (BAI) is a 21-item self-report questionnaire that measures the severity of anxiety symptoms. Each item describes a common symptom of anxiety and asks how much the respondent has been bothered by each symptom over the past week.",
+  "instructions": "Below is a list of common symptoms of anxiety. Please carefully read each item in the list. Indicate how much you have been bothered by each symptom during the past week, including today, by selecting the appropriate response.",
   "scoring": {
     "type": "sum",
     "method": "sum",
@@ -21,26 +22,110 @@
     { "value": 3, "label": "Severely" }
   ],
   "questions": [
-    { "id": "q1", "text": "Numbness or tingling", "type": "likert" },
-    { "id": "q2", "text": "Feeling hot", "type": "likert" },
-    { "id": "q3", "text": "Wobbliness in legs", "type": "likert" },
-    { "id": "q4", "text": "Unable to relax", "type": "likert" },
-    { "id": "q5", "text": "Fear of worst happening", "type": "likert" },
-    { "id": "q6", "text": "Dizzy or lightheaded", "type": "likert" },
-    { "id": "q7", "text": "Heart pounding/racing", "type": "likert" },
-    { "id": "q8", "text": "Unsteady", "type": "likert" },
-    { "id": "q9", "text": "Terrified or afraid", "type": "likert" },
-    { "id": "q10", "text": "Nervous", "type": "likert" },
-    { "id": "q11", "text": "Feeling of choking", "type": "likert" },
-    { "id": "q12", "text": "Hands trembling", "type": "likert" },
-    { "id": "q13", "text": "Shaky/unsteady", "type": "likert" },
-    { "id": "q14", "text": "Fear of losing control", "type": "likert" },
-    { "id": "q15", "text": "Difficulty in breathing", "type": "likert" },
-    { "id": "q16", "text": "Fear of dying", "type": "likert" },
-    { "id": "q17", "text": "Scared", "type": "likert" },
-    { "id": "q18", "text": "Indigestion", "type": "likert" },
-    { "id": "q19", "text": "Faint/lightheaded", "type": "likert" },
-    { "id": "q20", "text": "Face flushed", "type": "likert" },
-    { "id": "q21", "text": "Hot/cold sweats", "type": "likert" }
+    {
+      "id": "q1",
+      "text": "Numbness or tingling",
+      "type": "likert"
+    },
+    {
+      "id": "q2",
+      "text": "Feeling hot",
+      "type": "likert"
+    },
+    {
+      "id": "q3",
+      "text": "Wobbliness in legs",
+      "type": "likert"
+    },
+    {
+      "id": "q4",
+      "text": "Unable to relax",
+      "type": "likert"
+    },
+    {
+      "id": "q5",
+      "text": "Fear of worst happening",
+      "type": "likert"
+    },
+    {
+      "id": "q6",
+      "text": "Dizzy or lightheaded",
+      "type": "likert"
+    },
+    {
+      "id": "q7",
+      "text": "Heart pounding/racing",
+      "type": "likert"
+    },
+    {
+      "id": "q8",
+      "text": "Unsteady",
+      "type": "likert"
+    },
+    {
+      "id": "q9",
+      "text": "Terrified or afraid",
+      "type": "likert"
+    },
+    {
+      "id": "q10",
+      "text": "Nervous",
+      "type": "likert"
+    },
+    {
+      "id": "q11",
+      "text": "Feeling of choking",
+      "type": "likert"
+    },
+    {
+      "id": "q12",
+      "text": "Hands trembling",
+      "type": "likert"
+    },
+    {
+      "id": "q13",
+      "text": "Shaky/unsteady",
+      "type": "likert"
+    },
+    {
+      "id": "q14",
+      "text": "Fear of losing control",
+      "type": "likert"
+    },
+    {
+      "id": "q15",
+      "text": "Difficulty in breathing",
+      "type": "likert"
+    },
+    {
+      "id": "q16",
+      "text": "Fear of dying",
+      "type": "likert"
+    },
+    {
+      "id": "q17",
+      "text": "Scared",
+      "type": "likert"
+    },
+    {
+      "id": "q18",
+      "text": "Indigestion",
+      "type": "likert"
+    },
+    {
+      "id": "q19",
+      "text": "Faint/lightheaded",
+      "type": "likert"
+    },
+    {
+      "id": "q20",
+      "text": "Face flushed",
+      "type": "likert"
+    },
+    {
+      "id": "q21",
+      "text": "Hot/cold sweats",
+      "type": "likert"
+    }
   ]
 }
