@@ -2,11 +2,11 @@
 {
   "id": "bai",
   "title": "Beck Anxiety Inventory (BAI)",
-  "description": "The Beck Anxiety Inventory (BAI) is a 21-item self-report measure of anxiety symptoms. It focuses on the somatic symptoms of anxiety and is particularly useful for distinguishing anxiety from depression.",
-  "instructions": "Below is a list of common symptoms of anxiety. Please carefully read each item in the list. Indicate how much you have been bothered by each symptom during the PAST WEEK, INCLUDING TODAY, by placing an X in the corresponding space in the column next to each symptom.",
+  "description": "The Beck Anxiety Inventory (BAI) is a 21-item self-report questionnaire that measures the severity of anxiety symptoms. Each question describes a common symptom of anxiety and asks how much the person has been bothered by each symptom over the past week.",
+  "instructions": "Below is a list of common symptoms of anxiety. Please carefully read each item in the list. Indicate how much you have been bothered by each symptom during the past week, including today, by selecting the appropriate response.",
   "scoring": {
     "type": "sum",
-    "method": "sum_all",
+    "interpretation": "Total score is calculated by summing all 21 items. Each item is scored 0-3.",
     "cutoffs": [
       { "min": 0, "max": 7, "label": "Minimal anxiety" },
       { "min": 8, "max": 15, "label": "Mild anxiety" },
