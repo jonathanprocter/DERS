@@ -1,8 +1,14 @@
 import ders from "./ders.json";
+import bai from "./bai.json";
+import pss from "./pss.json";
+import qles from "./qles.json";
 import type { InstrumentSpec } from "@/lib/scoring";
 
 const registry: Record<string, InstrumentSpec> = {
   ders: ders as InstrumentSpec,
+  bai: bai as InstrumentSpec,
+  pss: pss as InstrumentSpec,
+  qles: qles as InstrumentSpec,
 };
 
 export function getSpec(slug: string): InstrumentSpec | null {
@@ -19,7 +25,7 @@ export function listSlugs(): string[] {
 }
 
 // Export the list of supported assessment slugs
-export const supportedSlugs = ['ders'] as const;
+export const supportedSlugs = ['ders', 'bai', 'pss', 'qles'] as const;
 
 // Export types for use in other parts of the application
 export type { AssessmentData, Question } from './ders.json';

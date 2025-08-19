@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { useState, useEffect } from "react";
 import { getSpec } from "@/questions";
-import { scoreInstrument, interpretFromCutoffs } from "@/lib/scoring";
+import { scoreInstrument, interpretFromCutoffs, calculateScores } from "@/lib/scoring";
 import { getCurrentEasternTime } from "@/lib/client-utils";
 
 // Database operations moved to API routes
@@ -80,14 +80,52 @@ export default function Results() {
   let overall = 0;
   let domains = {};
   let interp = "No interpretation available";
+  let scores: any = {};
   
   try {
-    const result = scoreInstrument(spec, answers);
-    overall = result.overall;
-    domains = result.domains;
-    interp = interpretFromCutoffs(overall, spec.scoring?.cutoffs || []);
+    // Use the new comprehensive scoring system
+    scores = calculateScores(assessmentSlug, answers);
+    
+    // For backward compatibility with DERS and similar assessments
+    if (typeof scores.total !== 'undefined') {
+      overall = scores.total;
+    } else if (typeof scores.overall !== 'undefined') {
+      overall = scores.overall;
+    }
+    
+    // Handle domains for DERS
+    if (scores.nonacceptance) {
+      domains = {
+        'Nonacceptance': scores.nonacceptance,
+        'Goals': scores.goals,
+        'Impulse': scores.impulse,
+        'Awareness': scores.awareness,
+        'Strategies': scores.strategies,
+        'Clarity': scores.clarity
+      };
+    }
+    
+    // Use interpretation from new scoring system
+    if (scores.interpretation) {
+      interp = scores.interpretation;
+    } else {
+      // Fallback to old system
+      const result = scoreInstrument(spec, answers);
+      overall = result.overall;
+      domains = result.domains;
+      interp = interpretFromCutoffs(overall, spec.scoring?.cutoffs || []);
+    }
   } catch (error) {
     console.error("Error scoring assessment:", error);
+    // Fallback to old scoring system
+    try {
+      const result = scoreInstrument(spec, answers);
+      overall = result.overall;
+      domains = result.domains;
+      interp = interpretFromCutoffs(overall, spec.scoring?.cutoffs || []);
+    } catch (fallbackError) {
+      console.error("Fallback scoring also failed:", fallbackError);
+    }
   }
 
   return (
@@ -97,15 +135,102 @@ export default function Results() {
         <div className="mb-4 text-sm text-gray-600">
           Completed: {getCurrentEasternTime()}
         </div>
+        {/* Clinical Alert */}
+        {scores.clinical_alert && (
+          <div className="mb-4 p-4 bg-red-50 border border-red-200 rounded-lg">
+            <div className="flex">
+              <div className="flex-shrink-0">
+                <svg className="h-5 w-5 text-red-400" fill="currentColor" viewBox="0 0 20 20">
+                  <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clipRule="evenodd" />
+                </svg>
+              </div>
+              <div className="ml-3">
+                <h3 className="text-sm font-medium text-red-800">Clinical Alert</h3>
+                <div className="mt-2 text-sm text-red-700">{scores.clinical_alert}</div>
+              </div>
+            </div>
+          </div>
+        )}
+
         <div className="mt-4 space-y-2">
           <p><strong>Assessment:</strong> {spec.title}</p>
-          <p><strong>Score:</strong> {overall.toFixed(2)}</p>
-          {interp ? (
-            <p><strong>Interpretation:</strong> {interp}</p>
+          
+          {/* Primary Score Display */}
+          {assessmentSlug === 'qles' ? (
+            <>
+              <p><strong>Raw Score:</strong> {scores.raw_total}</p>
+              <p><strong>Percentage Score:</strong> {scores.percentage_score?.toFixed(1)}%</p>
+            </>
           ) : (
-            <p className="muted">No interpretation bands defined.</p>
+            <p><strong>Total Score:</strong> {scores.total || overall.toFixed(2)}</p>
           )}
+          
+          <p><strong>Interpretation:</strong> {scores.interpretation || interp}</p>
+          <p><strong>Severity Level:</strong> <span className={`px-2 py-1 rounded text-sm font-medium ${
+            scores.severity === 'minimal' || scores.severity === 'low' ? 'bg-green-100 text-green-800' :
+            scores.severity === 'mild' || scores.severity === 'moderate' ? 'bg-yellow-100 text-yellow-800' :
+            'bg-red-100 text-red-800'
+          }`}>{scores.severity || 'Unknown'}</span></p>
         </div>
+
+        {/* Subscales for specific assessments */}
+        {(assessmentSlug === 'bdi' || assessmentSlug === 'bai') && (
+          <div className="mt-6">
+            <h2 className="text-xl font-medium mb-3">Factor Scores</h2>
+            <div className="grid sm:grid-cols-2 gap-3">
+              {assessmentSlug === 'bdi' && (
+                <>
+                  <div className="card-compact">
+                    <div className="font-medium">Cognitive-Affective</div>
+                    <div className="text-sm text-gray-600">Psychological symptoms</div>
+                    <div className="text-lg font-semibold">{scores.cognitive_affective}</div>
+                  </div>
+                  <div className="card-compact">
+                    <div className="font-medium">Somatic</div>
+                    <div className="text-sm text-gray-600">Physical symptoms</div>
+                    <div className="text-lg font-semibold">{scores.somatic}</div>
+                  </div>
+                  <div className="card-compact">
+                    <div className="font-medium">Cognitive</div>
+                    <div className="text-sm text-gray-600">Negative thoughts</div>
+                    <div className="text-lg font-semibold">{scores.cognitive}</div>
+                  </div>
+                  <div className="card-compact">
+                    <div className="font-medium">Affective</div>
+                    <div className="text-sm text-gray-600">Emotional symptoms</div>
+                    <div className="text-lg font-semibold">{scores.affective}</div>
+                  </div>
+                </>
+              )}
+              {assessmentSlug === 'bai' && (
+                <>
+                  <div className="card-compact">
+                    <div className="font-medium">Somatic</div>
+                    <div className="text-sm text-gray-600">Physical symptoms</div>
+                    <div className="text-lg font-semibold">{scores.somatic}</div>
+                  </div>
+                  <div className="card-compact">
+                    <div className="font-medium">Cognitive</div>
+                    <div className="text-sm text-gray-600">Mental symptoms</div>
+                    <div className="text-lg font-semibold">{scores.cognitive}</div>
+                  </div>
+                  <div className="card-compact">
+                    <div className="font-medium">Subjective</div>
+                    <div className="text-sm text-gray-600">Panic symptoms</div>
+                    <div className="text-lg font-semibold">{scores.subjective}</div>
+                  </div>
+                  <div className="card-compact">
+                    <div className="font-medium">Neurophysiological</div>
+                    <div className="text-sm text-gray-600">Nervous system</div>
+                    <div className="text-lg font-semibold">{scores.neurophysiological}</div>
+                  </div>
+                </>
+              )}
+            </div>
+          </div>
+        )}
+
+        {/* DERS domains */}
         {Object.keys(domains).length > 0 && (
           <div className="mt-6">
             <h2 className="text-xl font-medium">Subscales</h2>
@@ -117,6 +242,25 @@ export default function Results() {
                 </li>
               ))}
             </ul>
+          </div>
+        )}
+
+        {/* Additional scores for specific assessments */}
+        {assessmentSlug === 'pss' && scores.percentile && (
+          <div className="mt-4">
+            <p><strong>Percentile:</strong> {scores.percentile}th percentile compared to general population</p>
+          </div>
+        )}
+
+        {assessmentSlug === 'qles' && (scores.item_15_score || scores.item_16_score) && (
+          <div className="mt-6">
+            <h2 className="text-xl font-medium mb-3">Additional Items</h2>
+            {scores.item_15_score && (
+              <p><strong>Medication Satisfaction:</strong> {scores.item_15_score}/5</p>
+            )}
+            {scores.item_16_score && (
+              <p><strong>Overall Life Satisfaction:</strong> {scores.item_16_score}/5</p>
+            )}
           </div>
         )}
         <div className="flex gap-3 justify-end mt-6">

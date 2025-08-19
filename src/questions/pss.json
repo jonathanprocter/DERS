@@ -5,6 +5,7 @@
 “instructions”: “The questions in this scale ask you about your feelings and thoughts during the last month. In each case, you will be asked to indicate by circling how often you felt or thought a certain way.”,
 “scoring”: {
 “type”: “sum_with_reverse”,
+“method”: “sum”,
 “reverseScored”: [4, 5, 7, 8],
 “reverseMapping”: {
 “0”: 4,
@@ -13,9 +14,9 @@
 “3”: 1,
 “4”: 0
 },
-“ranges”: [
-{ “min”: 0, “max”: 13, “label”: “Low stress” },
-{ “min”: 14, “max”: 26, “label”: “Moderate stress” },
+“cutoffs”: [
+{ “min”: 0, “max”: 13, “label”: “Low perceived stress” },
+{ “min”: 14, “max”: 26, “label”: “Moderate perceived stress” },
 { “min”: 27, “max”: 40, “label”: “High perceived stress” }
 ]
 },

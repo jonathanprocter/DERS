@@ -1,120 +1,128 @@
 {
-“id”: “qles”,
-“title”: “Quality of Life Enjoyment and Satisfaction Questionnaire - Short Form (Q-LES-Q-SF)”,
-“description”: “The Q-LES-Q-SF is a 16-item self-administered questionnaire that captures life satisfaction over the past week. It measures the degree of enjoyment and satisfaction experienced in various areas of daily functioning.”,
-“instructions”: “This questionnaire is designed to help assess the degree of enjoyment and satisfaction experienced during the past week. Please rate each item based on how satisfied you have been with each area.”,
-“note”: “If satisfaction is very poor, poor or fair on these items, please UNDERLINE the factor(s) associated with a lack of satisfaction.”,
-“scoring”: {
-“type”: “percentage”,
-“calculation”: “Sum items 1-14, then calculate: ((sum - 14) / (70 - 14)) * 100”,
-“interpretation”: “The total score ranges from 14 to 70. Higher scores indicate greater life satisfaction and enjoyment. Items 15 and 16 are scored separately for clinical purposes.”,
-“items_in_total”: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14],
-“clinical_items”: [15, 16]
+"id": "qles",
+"title": "Quality of Life Enjoyment and Satisfaction Questionnaire - Short Form (Q-LES-Q-SF)",
+"description": "The Q-LES-Q-SF is a 16-item self-administered questionnaire that captures life satisfaction over the past week. It measures the degree of enjoyment and satisfaction experienced in various areas of daily functioning.",
+"instructions": "This questionnaire is designed to help assess the degree of enjoyment and satisfaction experienced during the past week. Please rate each item based on how satisfied you have been with each area.",
+"note": "If satisfaction is very poor, poor or fair on these items, please UNDERLINE the factor(s) associated with a lack of satisfaction.",
+"scoring": {
+"type": "percentage",
+"method": "custom",
+"calculation": "Sum items 1-14, then calculate: ((sum - 14) / 56) * 100",
+"interpretation": "The total score ranges from 14 to 70. Higher scores indicate greater life satisfaction and enjoyment. Items 15 and 16 are scored separately for clinical purposes.",
+"items_in_total": [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14],
+"clinical_items": [15, 16],
+"cutoffs": [
+  { "min": 0, "max": 30, "label": "Severely impaired quality of life" },
+  { "min": 31, "max": 50, "label": "Below average quality of life" },
+  { "min": 51, "max": 70, "label": "Average quality of life" },
+  { "min": 71, "max": 85, "label": "Good quality of life" },
+  { "min": 86, "max": 100, "label": "Excellent quality of life" }
+]
 },
-“responseOptions”: [
-{ “value”: 1, “label”: “Very Poor” },
-{ “value”: 2, “label”: “Poor” },
-{ “value”: 3, “label”: “Fair” },
-{ “value”: 4, “label”: “Good” },
-{ “value”: 5, “label”: “Very Good” }
+"responseOptions": [
+{ "value": 1, "label": "Very Poor" },
+{ "value": 2, "label": "Poor" },
+{ "value": 3, "label": "Fair" },
+{ "value": 4, "label": "Good" },
+{ "value": 5, "label": "Very Good" }
 ],
-“questions”: [
+"questions": [
 {
-“id”: “q1”,
-“text”: “Taking everything into consideration, during the past week how satisfied have you been with your physical health?”,
-“type”: “likert”,
-“includeInTotal”: true
+"id": "q1",
+"text": "Taking everything into consideration, during the past week how satisfied have you been with your physical health?",
+"type": "likert",
+"includeInTotal": true
 },
 {
-“id”: “q2”,
-“text”: “Taking everything into consideration, during the past week how satisfied have you been with your mood?”,
-“type”: “likert”,
-“includeInTotal”: true
+"id": "q2",
+"text": "Taking everything into consideration, during the past week how satisfied have you been with your mood?",
+"type": "likert",
+"includeInTotal": true
 },
 {
-“id”: “q3”,
-“text”: “Taking everything into consideration, during the past week how satisfied have you been with your work?”,
-“type”: “likert”,
-“includeInTotal”: true
+"id": "q3",
+"text": "Taking everything into consideration, during the past week how satisfied have you been with your work?",
+"type": "likert",
+"includeInTotal": true
 },
 {
-“id”: “q4”,
-“text”: “Taking everything into consideration, during the past week how satisfied have you been with your household activities?”,
-“type”: “likert”,
-“includeInTotal”: true
+"id": "q4",
+"text": "Taking everything into consideration, during the past week how satisfied have you been with your household activities?",
+"type": "likert",
+"includeInTotal": true
 },
 {
-“id”: “q5”,
-“text”: “Taking everything into consideration, during the past week how satisfied have you been with your social relationships?”,
-“type”: “likert”,
-“includeInTotal”: true
+"id": "q5",
+"text": "Taking everything into consideration, during the past week how satisfied have you been with your social relationships?",
+"type": "likert",
+"includeInTotal": true
 },
 {
-“id”: “q6”,
-“text”: “Taking everything into consideration, during the past week how satisfied have you been with your family relationships?”,
-“type”: “likert”,
-“includeInTotal”: true
+"id": "q6",
+"text": "Taking everything into consideration, during the past week how satisfied have you been with your family relationships?",
+"type": "likert",
+"includeInTotal": true
 },
 {
-“id”: “q7”,
-“text”: “Taking everything into consideration, during the past week how satisfied have you been with your leisure time activities?”,
-“type”: “likert”,
-“includeInTotal”: true
+"id": "q7",
+"text": "Taking everything into consideration, during the past week how satisfied have you been with your leisure time activities?",
+"type": "likert",
+"includeInTotal": true
 },
 {
-“id”: “q8”,
-“text”: “Taking everything into consideration, during the past week how satisfied have you been with your ability to function in daily life?”,
-“type”: “likert”,
-“includeInTotal”: true
+"id": "q8",
+"text": "Taking everything into consideration, during the past week how satisfied have you been with your ability to function in daily life?",
+"type": "likert",
+"includeInTotal": true
 },
 {
-“id”: “q9”,
-“text”: “Taking everything into consideration, during the past week how satisfied have you been with your sexual drive, interest and/or performance?”,
-“type”: “likert”,
-“includeInTotal”: true
+"id": "q9",
+"text": "Taking everything into consideration, during the past week how satisfied have you been with your sexual drive, interest and/or performance?",
+"type": "likert",
+"includeInTotal": true
 },
 {
-“id”: “q10”,
-“text”: “Taking everything into consideration, during the past week how satisfied have you been with your economic status?”,
-“type”: “likert”,
-“includeInTotal”: true
+"id": "q10",
+"text": "Taking everything into consideration, during the past week how satisfied have you been with your economic status?",
+"type": "likert",
+"includeInTotal": true
 },
 {
-“id”: “q11”,
-“text”: “Taking everything into consideration, during the past week how satisfied have you been with your living/housing situation?”,
-“type”: “likert”,
-“includeInTotal”: true
+"id": "q11",
+"text": "Taking everything into consideration, during the past week how satisfied have you been with your living/housing situation?",
+"type": "likert",
+"includeInTotal": true
 },
 {
-“id”: “q12”,
-“text”: “Taking everything into consideration, during the past week how satisfied have you been with your ability to get around physically without feeling dizzy or unsteady or falling?”,
-“type”: “likert”,
-“includeInTotal”: true
+"id": "q12",
+"text": "Taking everything into consideration, during the past week how satisfied have you been with your ability to get around physically without feeling dizzy or unsteady or falling?",
+"type": "likert",
+"includeInTotal": true
 },
 {
-“id”: “q13”,
-“text”: “Taking everything into consideration, during the past week how satisfied have you been with your vision in terms of ability to do work or hobbies?”,
-“type”: “likert”,
-“includeInTotal”: true
+"id": "q13",
+"text": "Taking everything into consideration, during the past week how satisfied have you been with your vision in terms of ability to do work or hobbies?",
+"type": "likert",
+"includeInTotal": true
 },
 {
-“id”: “q14”,
-“text”: “Taking everything into consideration, during the past week how satisfied have you been with your overall sense of well-being?”,
-“type”: “likert”,
-“includeInTotal”: true
+"id": "q14",
+"text": "Taking everything into consideration, during the past week how satisfied have you been with your overall sense of well-being?",
+"type": "likert",
+"includeInTotal": true
 },
 {
-“id”: “q15”,
-“text”: “Taking everything into consideration, during the past week how satisfied have you been with your medication? (If not taking any medication, leave this item blank)”,
-“type”: “likert”,
-“optional”: true,
-“includeInTotal”: false
+"id": "q15",
+"text": "Taking everything into consideration, during the past week how satisfied have you been with your medication? (If not taking any medication, leave this item blank)",
+"type": "likert",
+"optional": true,
+"includeInTotal": false
 },
 {
-“id”: “q16”,
-“text”: “Taking everything into consideration, during the past week how would you rate your overall life satisfaction and contentment?”,
-“type”: “likert”,
-“includeInTotal”: false
+"id": "q16",
+"text": "Taking everything into consideration, during the past week how would you rate your overall life satisfaction and contentment?",
+"type": "likert",
+"includeInTotal": false
 }
 ]
 }

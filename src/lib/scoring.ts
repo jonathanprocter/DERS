@@ -207,6 +207,367 @@ export function calculateDERSScores(answers: Record<string, number>): DERSScores
   };
 }
 
+// BDI-II Scoring
+export interface BDIScores {
+  total: number;
+  cognitive_affective: number;
+  somatic: number;
+  cognitive: number;
+  affective: number;
+  interpretation: string;
+  severity: string;
+  clinical_alert?: string;
+}
+
+export function calculateBDIScores(answers: Record<string, number>): BDIScores {
+  if (!answers || typeof answers !== 'object') {
+    return {
+      total: 0,
+      cognitive_affective: 0,
+      somatic: 0,
+      cognitive: 0,
+      affective: 0,
+      interpretation: 'No responses provided',
+      severity: 'minimal'
+    };
+  }
+
+  // Convert string keys to numbers and sum total
+  let total = 0;
+  for (let i = 1; i <= 21; i++) {
+    const value = answers[`q${i}`] || answers[i] || 0;
+    total += typeof value === 'number' ? value : 0;
+  }
+
+  // Two-factor model subscales
+  const cognitiveAffectiveItems = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14];
+  const somaticItems = [15, 16, 17, 18, 19, 20, 21];
+
+  const cognitive_affective = cognitiveAffectiveItems.reduce((sum, i) => {
+    const value = answers[`q${i}`] || answers[i] || 0;
+    return sum + (typeof value === 'number' ? value : 0);
+  }, 0);
+
+  const somatic = somaticItems.reduce((sum, i) => {
+    const value = answers[`q${i}`] || answers[i] || 0;
+    return sum + (typeof value === 'number' ? value : 0);
+  }, 0);
+
+  // Three-factor model
+  const cognitiveItems = [1, 2, 3, 5, 6, 7, 8, 9, 14];
+  const affectiveItems = [4, 10, 11, 12, 13];
+
+  const cognitive = cognitiveItems.reduce((sum, i) => {
+    const value = answers[`q${i}`] || answers[i] || 0;
+    return sum + (typeof value === 'number' ? value : 0);
+  }, 0);
+
+  const affective = affectiveItems.reduce((sum, i) => {
+    const value = answers[`q${i}`] || answers[i] || 0;
+    return sum + (typeof value === 'number' ? value : 0);
+  }, 0);
+
+  // Determine severity and interpretation
+  let severity: string;
+  let interpretation: string;
+
+  if (total <= 13) {
+    severity = 'minimal';
+    interpretation = 'Minimal depression';
+  } else if (total <= 19) {
+    severity = 'mild';
+    interpretation = 'Mild depression';
+  } else if (total <= 28) {
+    severity = 'moderate';
+    interpretation = 'Moderate depression';
+  } else {
+    severity = 'severe';
+    interpretation = 'Severe depression';
+  }
+
+  // Check for clinical alerts
+  let clinical_alert: string | undefined;
+  const suicidalIdeation = answers['q9'] || answers[9] || 0;
+  if (suicidalIdeation >= 2) {
+    clinical_alert = 'ALERT: Suicidal ideation present - immediate clinical attention required';
+  } else if (total >= 29) {
+    clinical_alert = 'ALERT: Severe depression - immediate clinical attention recommended';
+  }
+
+  return {
+    total,
+    cognitive_affective,
+    somatic,
+    cognitive,
+    affective,
+    interpretation,
+    severity,
+    clinical_alert
+  };
+}
+
+// BAI Scoring
+export interface BAIScores {
+  total: number;
+  somatic: number;
+  cognitive: number;
+  subjective: number;
+  neurophysiological: number;
+  autonomic: number;
+  panic_related: number;
+  interpretation: string;
+  severity: string;
+  clinical_alert?: string;
+}
+
+export function calculateBAIScores(answers: Record<string, number>): BAIScores {
+  if (!answers || typeof answers !== 'object') {
+    return {
+      total: 0,
+      somatic: 0,
+      cognitive: 0,
+      subjective: 0,
+      neurophysiological: 0,
+      autonomic: 0,
+      panic_related: 0,
+      interpretation: 'No responses provided',
+      severity: 'minimal'
+    };
+  }
+
+  // Sum total score
+  let total = 0;
+  for (let i = 1; i <= 21; i++) {
+    const value = answers[`q${i}`] || answers[i] || 0;
+    total += typeof value === 'number' ? value : 0;
+  }
+
+  // Two-factor model
+  const somaticItems = [1, 2, 3, 6, 7, 8, 11, 12, 13, 15, 18, 19, 20, 21];
+  const cognitiveItems = [4, 5, 9, 10, 14, 16, 17];
+
+  const somatic = somaticItems.reduce((sum, i) => {
+    const value = answers[`q${i}`] || answers[i] || 0;
+    return sum + (typeof value === 'number' ? value : 0);
+  }, 0);
+
+  const cognitive = cognitiveItems.reduce((sum, i) => {
+    const value = answers[`q${i}`] || answers[i] || 0;
+    return sum + (typeof value === 'number' ? value : 0);
+  }, 0);
+
+  // Four-factor model
+  const subjectiveItems = [4, 5, 9, 10, 14, 17];
+  const neurophysiologicalItems = [1, 6, 8, 12, 13, 19];
+  const autonomicItems = [2, 7, 11, 20, 21];
+  const panicItems = [3, 15, 16, 18];
+
+  const subjective = subjectiveItems.reduce((sum, i) => {
+    const value = answers[`q${i}`] || answers[i] || 0;
+    return sum + (typeof value === 'number' ? value : 0);
+  }, 0);
+
+  const neurophysiological = neurophysiologicalItems.reduce((sum, i) => {
+    const value = answers[`q${i}`] || answers[i] || 0;
+    return sum + (typeof value === 'number' ? value : 0);
+  }, 0);
+
+  const autonomic = autonomicItems.reduce((sum, i) => {
+    const value = answers[`q${i}`] || answers[i] || 0;
+    return sum + (typeof value === 'number' ? value : 0);
+  }, 0);
+
+  const panic_related = panicItems.reduce((sum, i) => {
+    const value = answers[`q${i}`] || answers[i] || 0;
+    return sum + (typeof value === 'number' ? value : 0);
+  }, 0);
+
+  // Determine severity and interpretation
+  let severity: string;
+  let interpretation: string;
+
+  if (total <= 7) {
+    severity = 'minimal';
+    interpretation = 'Minimal anxiety';
+  } else if (total <= 15) {
+    severity = 'mild';
+    interpretation = 'Mild anxiety';
+  } else if (total <= 25) {
+    severity = 'moderate';
+    interpretation = 'Moderate anxiety';
+  } else {
+    severity = 'severe';
+    interpretation = 'Severe anxiety';
+  }
+
+  // Check for clinical alerts
+  let clinical_alert: string | undefined;
+  if (total >= 26) {
+    clinical_alert = 'ALERT: Severe anxiety - immediate clinical attention recommended';
+  }
+
+  return {
+    total,
+    somatic,
+    cognitive,
+    subjective,
+    neurophysiological,
+    autonomic,
+    panic_related,
+    interpretation,
+    severity,
+    clinical_alert
+  };
+}
+
+// PSS-10 Scoring
+export interface PSSScores {
+  total: number;
+  interpretation: string;
+  severity: string;
+  percentile: number;
+  clinical_alert?: string;
+}
+
+export function calculatePSSScores(answers: Record<string, number>): PSSScores {
+  if (!answers || typeof answers !== 'object') {
+    return {
+      total: 0,
+      interpretation: 'No responses provided',
+      severity: 'low',
+      percentile: 0
+    };
+  }
+
+  const reverseItems = [4, 5, 7, 8];
+  let total = 0;
+
+  for (let i = 1; i <= 10; i++) {
+    let value = answers[`q${i}`] || answers[i] || 0;
+    if (typeof value !== 'number') value = 0;
+
+    // Apply reverse scoring for items 4, 5, 7, 8
+    if (reverseItems.includes(i)) {
+      value = 4 - value;
+    }
+
+    total += value;
+  }
+
+  // Determine severity and interpretation
+  let severity: string;
+  let interpretation: string;
+
+  if (total <= 13) {
+    severity = 'low';
+    interpretation = 'Low perceived stress';
+  } else if (total <= 26) {
+    severity = 'moderate';
+    interpretation = 'Moderate perceived stress';
+  } else {
+    severity = 'high';
+    interpretation = 'High perceived stress';
+  }
+
+  // Calculate approximate percentile based on normative data
+  const mean = 13.02;
+  const sd = 6.35;
+  const zScore = (total - mean) / sd;
+  // Rough percentile approximation
+  let percentile = 50;
+  if (zScore <= -1) percentile = 25;
+  else if (zScore <= 0) percentile = 40;
+  else if (zScore <= 1) percentile = 75;
+  else percentile = 90;
+
+  // Check for clinical alerts
+  let clinical_alert: string | undefined;
+  if (total >= 27) {
+    clinical_alert = 'ALERT: Very high stress level - intervention recommended';
+  }
+
+  return {
+    total,
+    interpretation,
+    severity,
+    percentile,
+    clinical_alert
+  };
+}
+
+// Q-LES-Q-SF Scoring
+export interface QLESScores {
+  raw_total: number;
+  percentage_score: number;
+  interpretation: string;
+  severity: string;
+  item_15_score?: number;
+  item_16_score?: number;
+  clinical_alert?: string;
+}
+
+export function calculateQLESScores(answers: Record<string, number>): QLESScores {
+  if (!answers || typeof answers !== 'object') {
+    return {
+      raw_total: 14,
+      percentage_score: 0,
+      interpretation: 'No responses provided',
+      severity: 'poor'
+    };
+  }
+
+  // Sum items 1-14 for total score
+  let raw_total = 0;
+  for (let i = 1; i <= 14; i++) {
+    const value = answers[`q${i}`] || answers[i] || 1; // Default to 1 (minimum) if no answer
+    raw_total += typeof value === 'number' ? value : 1;
+  }
+
+  // Calculate percentage score: ((sum - 14) / 56) × 100
+  const percentage_score = ((raw_total - 14) / 56) * 100;
+
+  // Items 15 and 16 scored separately
+  const item_15_score = answers['q15'] || answers[15];
+  const item_16_score = answers['q16'] || answers[16];
+
+  // Determine severity and interpretation
+  let severity: string;
+  let interpretation: string;
+
+  if (percentage_score <= 30) {
+    severity = 'poor';
+    interpretation = 'Severely impaired quality of life';
+  } else if (percentage_score <= 50) {
+    severity = 'below_average';
+    interpretation = 'Below average quality of life';
+  } else if (percentage_score <= 70) {
+    severity = 'average';
+    interpretation = 'Average quality of life';
+  } else if (percentage_score <= 85) {
+    severity = 'good';
+    interpretation = 'Good quality of life';
+  } else {
+    severity = 'excellent';
+    interpretation = 'Excellent quality of life';
+  }
+
+  // Check for clinical alerts
+  let clinical_alert: string | undefined;
+  if (percentage_score < 50) {
+    clinical_alert = 'ALERT: Significantly impaired quality of life - comprehensive assessment recommended';
+  }
+
+  return {
+    raw_total,
+    percentage_score,
+    interpretation,
+    severity,
+    item_15_score: item_15_score as number,
+    item_16_score: item_16_score as number,
+    clinical_alert
+  };
+}
+
 export function calculateScores(assessmentSlug: string, answers: Record<string, number>): any {
   // Safety check for parameters
   if (!assessmentSlug) {
@@ -220,11 +581,14 @@ export function calculateScores(assessmentSlug: string, answers: Record<string, 
   switch (assessmentSlug) {
     case 'ders':
       return calculateDERSScores(answers);
+    case 'bdi':
+      return calculateBDIScores(answers);
     case 'bai':
+      return calculateBAIScores(answers);
     case 'pss':
+      return calculatePSSScores(answers);
     case 'qles':
-      // Placeholder implementations for assessments without questions
-      return { total: 0, message: `${assessmentSlug.toUpperCase()} scoring not yet implemented` };
+      return calculateQLESScores(answers);
     default:
       throw new Error(`Unknown assessment: ${assessmentSlug}`);
   }
