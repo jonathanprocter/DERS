@@ -10,21 +10,24 @@ export default function Results() {
   const [mounted, setMounted] = useState(false);
   const [slug, setSlug] = useState("");
   const [answers, setAnswers] = useState<Record<string, number>>({});
+  const [error, setError] = useState<string | null>(null); // State to hold error messages
 
   useEffect(() => {
-    setMounted(true);
-    const assessmentSlug = sessionStorage.getItem("assessment_slug") || "";
-    const answersRaw = sessionStorage.getItem("assessment_answers") || "{}";
+    if (typeof window !== 'undefined') {
+      const assessmentSlug = sessionStorage.getItem("assessment_slug") || "";
+      const answersRaw = sessionStorage.getItem("assessment_answers") || "{}";
 
-    try {
-      const parsedAnswers = JSON.parse(answersRaw);
-      setAnswers(parsedAnswers);
-    } catch (error) {
-      console.error("Error parsing answers:", error);
-      setAnswers({});
+      try {
+        const parsedAnswers = JSON.parse(answersRaw);
+        setAnswers(parsedAnswers);
+      } catch (err) {
+        console.error("Error parsing answers:", err);
+        setAnswers({});
+        setError("Error loading assessment data. Please try again.");
+      }
+
+      setSlug(assessmentSlug);
     }
-
-    setSlug(assessmentSlug);
   }, []);
 
   if (!mounted) {
@@ -35,6 +38,21 @@ export default function Results() {
             <div className="h-8 bg-gray-200 rounded mb-4"></div>
             <div className="h-4 bg-gray-200 rounded mb-2"></div>
             <div className="h-4 bg-gray-200 rounded mb-2"></div>
+          </div>
+        </div>
+      </main>
+    );
+  }
+
+  // Handle general errors first
+  if (error) {
+    return (
+      <main className="max-w-3xl mx-auto p-6">
+        <div className="card">
+          <h1 className="text-2xl font-semibold mb-2">Results</h1>
+          <p className="text-red-600">{error}</p>
+          <div className="flex gap-3 justify-end mt-6">
+            <Link className="btn" href="/">Home</Link>
           </div>
         </div>
       </main>
@@ -117,7 +135,8 @@ export default function Results() {
     }
   } catch (error) {
     console.error("Error scoring assessment:", error);
-    // Fallback to old scoring system
+    setError("An error occurred while calculating results. Please try again.");
+    // Fallback to old scoring system (though if calculateScores failed, this might too)
     try {
       const result = scoreInstrument(spec, answers);
       overall = result.overall;
@@ -125,8 +144,28 @@ export default function Results() {
       interp = interpretFromCutoffs(overall, spec.scoring?.cutoffs || []);
     } catch (fallbackError) {
       console.error("Fallback scoring also failed:", fallbackError);
+      // If both fail, we should display an error
+      if (!error) { // Only set if the initial try-catch didn't already set it
+        setError("An error occurred while calculating results. Please try again.");
+      }
     }
   }
+
+  // If an error occurred during scoring, display the error message
+  if (error) {
+    return (
+      <main className="max-w-3xl mx-auto p-6">
+        <div className="card">
+          <h1 className="text-2xl font-semibold mb-2">Results</h1>
+          <p className="text-red-600">{error}</p>
+          <div className="flex gap-3 justify-end mt-6">
+            <Link className="btn" href="/">Home</Link>
+          </div>
+        </div>
+      </main>
+    );
+  }
+
 
   return (
     <main className="max-w-3xl mx-auto p-6">
@@ -162,7 +201,7 @@ export default function Results() {
               <p><strong>Percentage Score:</strong> {scores.percentage_score?.toFixed(1)}%</p>
             </>
           ) : (
-            <p><strong>Total Score:</strong> {scores.total || overall.toFixed(2)}</p>
+            <p><strong>Total Score:</strong> {scores.total !== undefined ? scores.total.toFixed(2) : overall.toFixed(2)}</p>
           )}
 
           <p><strong>Interpretation:</strong> {scores.interpretation || interp}</p>

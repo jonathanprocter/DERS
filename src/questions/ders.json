@@ -254,3 +254,109 @@
     ]
   }
 }
+{
+  "id": "ders",
+  "title": "Difficulties in Emotion Regulation Scale (DERS-16)",
+  "description": "The DERS-16 is a brief, 16-item version of the original 36-item Difficulties in Emotion Regulation Scale. It measures difficulties in emotion regulation across multiple dimensions.",
+  "instructions": "Please indicate how often the following statements apply to you by selecting the appropriate response.",
+  "scoring": {
+    "type": "sum",
+    "method": "sum",
+    "interpretation": "Higher scores indicate greater difficulties with emotion regulation.",
+    "cutoffs": [
+      { "min": 16, "max": 32, "label": "Low emotion regulation difficulties" },
+      { "min": 33, "max": 48, "label": "Moderate emotion regulation difficulties" },
+      { "min": 49, "max": 64, "label": "High emotion regulation difficulties" },
+      { "min": 65, "max": 80, "label": "Very high emotion regulation difficulties" }
+    ]
+  },
+  "responseOptions": [
+    { "value": 1, "label": "Almost never" },
+    { "value": 2, "label": "Sometimes" },
+    { "value": 3, "label": "About half the time" },
+    { "value": 4, "label": "Most of the time" },
+    { "value": 5, "label": "Almost always" }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "text": "I have trouble making sense of my feelings",
+      "type": "likert"
+    },
+    {
+      "id": "q2", 
+      "text": "I pay attention to how I feel",
+      "type": "likert"
+    },
+    {
+      "id": "q3",
+      "text": "I experience my emotions as overwhelming and out of control",
+      "type": "likert"
+    },
+    {
+      "id": "q4",
+      "text": "I have no idea how I am feeling",
+      "type": "likert"
+    },
+    {
+      "id": "q5",
+      "text": "I have difficulty making sense of my feelings",
+      "type": "likert"
+    },
+    {
+      "id": "q6",
+      "text": "I am attentive to my feelings",
+      "type": "likert"
+    },
+    {
+      "id": "q7",
+      "text": "I know exactly how I am feeling",
+      "type": "likert"
+    },
+    {
+      "id": "q8",
+      "text": "I care about what I am feeling",
+      "type": "likert"
+    },
+    {
+      "id": "q9",
+      "text": "I am confused about how I feel",
+      "type": "likert"
+    },
+    {
+      "id": "q10",
+      "text": "When I'm upset, I acknowledge my emotions",
+      "type": "likert"
+    },
+    {
+      "id": "q11",
+      "text": "When I'm upset, I become angry with myself for feeling that way",
+      "type": "likert"
+    },
+    {
+      "id": "q12",
+      "text": "When I'm upset, I become embarrassed for feeling that way",
+      "type": "likert"
+    },
+    {
+      "id": "q13",
+      "text": "When I'm upset, I have difficulty getting work done",
+      "type": "likert"
+    },
+    {
+      "id": "q14",
+      "text": "When I'm upset, I become out of control",
+      "type": "likert"
+    },
+    {
+      "id": "q15",
+      "text": "When I'm upset, I believe that I will remain that way for a long time",
+      "type": "likert"
+    },
+    {
+      "id": "q16",
+      "text": "When I'm upset, I believe that I'll end up feeling very depressed",
+      "type": "likert"
+    }
+  ]
+}

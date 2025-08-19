@@ -568,6 +568,44 @@ export function calculateQLESScores(answers: Record<string, number>): QLESScores
   };
 }
 
+export function calculateDERSScores(answers: Record<string, number>): any {
+  if (!answers || Object.keys(answers).length === 0) {
+    throw new Error('No answers provided for DERS assessment');
+  }
+
+  // DERS-16 reverse scored items: 2, 6, 7, 8, 10
+  const reverseItems = [2, 6, 7, 8, 10];
+  let total = 0;
+
+  for (let i = 1; i <= 16; i++) {
+    const key = `q${i}`;
+    let value = answers[key] || answers[i] || 0;
+    
+    if (reverseItems.includes(i)) {
+      value = 6 - value; // Reverse score (1->5, 2->4, 3->3, 4->2, 5->1)
+    }
+    
+    total += value;
+  }
+
+  let interpretation: string;
+  if (total <= 32) {
+    interpretation = 'Low emotion regulation difficulties';
+  } else if (total <= 48) {
+    interpretation = 'Moderate emotion regulation difficulties';
+  } else if (total <= 64) {
+    interpretation = 'High emotion regulation difficulties';
+  } else {
+    interpretation = 'Very high emotion regulation difficulties';
+  }
+
+  return {
+    total_score: total,
+    interpretation,
+    severity: total > 48 ? 'elevated' : 'normal'
+  };
+}
+
 export function calculateScores(assessmentSlug: string, answers: Record<string, number>): any {
   // Safety check for parameters
   if (!assessmentSlug) {
@@ -578,18 +616,32 @@ export function calculateScores(assessmentSlug: string, answers: Record<string, 
     answers = {};
   }
 
-  switch (assessmentSlug) {
-    case 'ders':
-      return calculateDERSScores(answers);
-    case 'bdi':
-      return calculateBDIScores(answers);
-    case 'bai':
-      return calculateBAIScores(answers);
-    case 'pss':
-      return calculatePSSScores(answers);
-    case 'qles':
-      return calculateQLESScores(answers);
-    default:
-      throw new Error(`Unknown assessment: ${assessmentSlug}`);
+  // Safety check for parameters
+  if (!assessmentSlug) {
+    throw new Error('Assessment slug is required');
+  }
+
+  if (!answers) {
+    answers = {};
+  }
+
+  try {
+    switch (assessmentSlug) {
+      case 'ders':
+        return calculateDERSScores(answers);
+      case 'bdi':
+        return calculateBDIScores(answers);
+      case 'bai':
+        return calculateBAIScores(answers);
+      case 'pss':
+        return calculatePSSScores(answers);
+      case 'qles':
+        return calculateQLESScores(answers);
+      default:
+        throw new Error(`Unknown assessment: ${assessmentSlug}`);
+    }
+  } catch (error) {
+    console.error(`Error calculating scores for ${assessmentSlug}:`, error);
+    throw error;
   }
 }

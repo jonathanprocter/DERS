@@ -161,7 +161,10 @@ export default function App({ Component, pageProps }: AppProps) {
       // Check if it's specific known errors
       const errorString = event.reason?.toString() || '';
       if (errorString.includes('bai is not defined') || 
-          errorString.includes('Cannot read properties of undefined (reading \'map\')')) {
+          errorString.includes('ders is not defined') ||
+          errorString.includes('Cannot read properties of undefined') ||
+          errorString.includes('Failed to save assessment') ||
+          errorString.includes('Unknown assessment')) {
         // Handle these specific errors
         console.warn('Detected known error - preventing crash:', errorString);
         event.preventDefault();
