@@ -35,7 +35,7 @@ export function scoreInstrument(spec: InstrumentSpec, answers: Answers) {
   if (!spec || !spec.scale || !spec.items) {
     throw new Error('Invalid assessment specification');
   }
-  
+
   const reverseMax = spec.scoring?.reverseMax ?? Math.max(...spec.scale.map(s => s.value));
   const method = spec.scoring?.method ?? "sum";
   const itemScores: Record<string, number> = {};
@@ -145,4 +145,87 @@ export function calculatePercentile(score: number, normData?: any): number {
 
 export function calculateTScore(score: number, normData?: any): number {
   return 50;
+}
+
+export interface DERSScores {
+  nonacceptance: number;
+  goals: number;
+  impulse: number;
+  awareness: number;
+  strategies: number;
+  clarity: number;
+  total: number;
+}
+
+export function calculateDERSScores(answers: Record<string, number>): DERSScores {
+  // Ensure answers is not null/undefined
+  if (!answers || typeof answers !== 'object') {
+    return {
+      nonacceptance: 0,
+      goals: 0,
+      impulse: 0,
+      awareness: 0,
+      strategies: 0,
+      clarity: 0,
+      total: 0
+    };
+  }
+
+  const reversedItems = [1, 2, 6, 7, 8, 10, 17, 20, 22, 24, 34];
+
+  // Convert answers and apply reverse scoring
+  const processedAnswers: Record<number, number> = {};
+  Object.entries(answers).forEach(([key, value]) => {
+    const itemNum = parseInt(key);
+    if (isNaN(itemNum) || isNaN(value)) return; // Skip invalid entries
+
+    if (reversedItems.includes(itemNum)) {
+      // Reverse score: 1->5, 2->4, 3->3, 4->2, 5->1
+      processedAnswers[itemNum] = 6 - value;
+    } else {
+      processedAnswers[itemNum] = value;
+    }
+  });
+
+  const nonacceptance = (processedAnswers[1] || 0) + (processedAnswers[2] || 0) + (processedAnswers[3] || 0) + (processedAnswers[4] || 0) + (processedAnswers[5] || 0);
+  const goals = (processedAnswers[6] || 0) + (processedAnswers[7] || 0) + (processedAnswers[8] || 0) + (processedAnswers[9] || 0) + (processedAnswers[10] || 0);
+  const impulse = (processedAnswers[11] || 0) + (processedAnswers[12] || 0) + (processedAnswers[13] || 0) + (processedAnswers[14] || 0) + (processedAnswers[15] || 0);
+  const awareness = (processedAnswers[16] || 0) + (processedAnswers[17] || 0) + (processedAnswers[18] || 0) + (processedAnswers[19] || 0) + (processedAnswers[20] || 0);
+  const strategies = (processedAnswers[21] || 0) + (processedAnswers[22] || 0) + (processedAnswers[23] || 0) + (processedAnswers[24] || 0) + (processedAnswers[25] || 0);
+  const clarity = (processedAnswers[26] || 0) + (processedAnswers[27] || 0) + (processedAnswers[28] || 0) + (processedAnswers[29] || 0) + (processedAnswers[30] || 0) + (processedAnswers[31] || 0) + (processedAnswers[32] || 0) + (processedAnswers[33] || 0) + (processedAnswers[34] || 0);
+
+  const total = nonacceptance + goals + impulse + awareness + strategies + clarity;
+
+  return {
+    nonacceptance,
+    goals,
+    impulse,
+    awareness,
+    strategies,
+    clarity,
+    total
+  };
+}
+
+export function calculateScores(assessmentSlug: string, answers: Record<string, number>): any {
+  // Safety check for parameters
+  if (!assessmentSlug) {
+    throw new Error('Assessment slug is required');
+  }
+
+  if (!answers) {
+    answers = {};
+  }
+
+  switch (assessmentSlug) {
+    case 'ders':
+      return calculateDERSScores(answers);
+    case 'bai':
+    case 'pss':
+    case 'qles':
+      // Placeholder implementations for assessments without questions
+      return { total: 0, message: `${assessmentSlug.toUpperCase()} scoring not yet implemented` };
+    default:
+      throw new Error(`Unknown assessment: ${assessmentSlug}`);
+  }
 }

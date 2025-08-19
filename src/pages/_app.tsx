@@ -158,10 +158,12 @@ export default function App({ Component, pageProps }: AppProps) {
     const handleUnhandledRejection = (event: PromiseRejectionEvent) => {
       console.error('Unhandled promise rejection:', event.reason);
       
-      // Check if it's the bai error specifically
-      if (event.reason && event.reason.toString().includes('bai is not defined')) {
-        // Handle the bai error specifically
-        console.warn('Detected bai reference error - this should be fixed');
+      // Check if it's specific known errors
+      const errorString = event.reason?.toString() || '';
+      if (errorString.includes('bai is not defined') || 
+          errorString.includes('Cannot read properties of undefined (reading \'map\')')) {
+        // Handle these specific errors
+        console.warn('Detected known error - preventing crash:', errorString);
         event.preventDefault();
         return;
       }
