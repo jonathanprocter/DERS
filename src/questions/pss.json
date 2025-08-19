@@ -42,13 +42,13 @@
       "id": "q4",
       "text": "In the last month, how often have you felt confident about your ability to handle your personal problems?",
       "type": "likert",
-      "reverse": true
+      "reversed": true
     },
     {
       "id": "q5",
       "text": "In the last month, how often have you felt that things were going your way?",
       "type": "likert",
-      "reverse": true
+      "reversed": true
     },
     {
       "id": "q6",
@@ -59,13 +59,13 @@
       "id": "q7",
       "text": "In the last month, how often have you been able to control irritations in your life?",
       "type": "likert",
-      "reverse": true
+      "reversed": true
     },
     {
       "id": "q8",
       "text": "In the last month, how often have you felt that you were on top of things?",
       "type": "likert",
-      "reverse": true
+      "reversed": true
     },
     {
       "id": "q9",

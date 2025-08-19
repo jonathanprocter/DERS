@@ -22,7 +22,7 @@
   },
   "responseOptions": [
     { "value": 0, "label": "Not at all" },
-    { "value": 1, "label": "Mildly (it did not bother me much)" },
+    { "value": 1, "label": "Mildly (did not bother me much)" },
     { "value": 2, "label": "Moderately (it was very unpleasant but I could stand it)" },
     { "value": 3, "label": "Severely (I could barely stand it)" }
   ],
