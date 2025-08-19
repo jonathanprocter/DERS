@@ -23,7 +23,7 @@ export default function Results() {
       console.error("Error parsing answers:", error);
       setAnswers({});
     }
-    
+
     setSlug(assessmentSlug);
   }, []);
 
@@ -81,18 +81,18 @@ export default function Results() {
   let domains = {};
   let interp = "No interpretation available";
   let scores: any = {};
-  
+
   try {
     // Use the new comprehensive scoring system
-    scores = calculateScores(assessmentSlug, answers);
-    
+    scores = calculateScores(slug, answers);
+
     // For backward compatibility with DERS and similar assessments
     if (typeof scores.total !== 'undefined') {
       overall = scores.total;
     } else if (typeof scores.overall !== 'undefined') {
       overall = scores.overall;
     }
-    
+
     // Handle domains for DERS
     if (scores.nonacceptance) {
       domains = {
@@ -104,7 +104,7 @@ export default function Results() {
         'Clarity': scores.clarity
       };
     }
-    
+
     // Use interpretation from new scoring system
     if (scores.interpretation) {
       interp = scores.interpretation;
@@ -154,9 +154,9 @@ export default function Results() {
 
         <div className="mt-4 space-y-2">
           <p><strong>Assessment:</strong> {spec.title}</p>
-          
+
           {/* Primary Score Display */}
-          {assessmentSlug === 'qles' ? (
+          {slug === 'qles' ? (
             <>
               <p><strong>Raw Score:</strong> {scores.raw_total}</p>
               <p><strong>Percentage Score:</strong> {scores.percentage_score?.toFixed(1)}%</p>
@@ -164,7 +164,7 @@ export default function Results() {
           ) : (
             <p><strong>Total Score:</strong> {scores.total || overall.toFixed(2)}</p>
           )}
-          
+
           <p><strong>Interpretation:</strong> {scores.interpretation || interp}</p>
           <p><strong>Severity Level:</strong> <span className={`px-2 py-1 rounded text-sm font-medium ${
             scores.severity === 'minimal' || scores.severity === 'low' ? 'bg-green-100 text-green-800' :
@@ -174,11 +174,11 @@ export default function Results() {
         </div>
 
         {/* Subscales for specific assessments */}
-        {(assessmentSlug === 'bdi' || assessmentSlug === 'bai') && (
+        {(slug === 'bdi' || slug === 'bai') && (
           <div className="mt-6">
             <h2 className="text-xl font-medium mb-3">Factor Scores</h2>
             <div className="grid sm:grid-cols-2 gap-3">
-              {assessmentSlug === 'bdi' && (
+              {slug === 'bdi' && (
                 <>
                   <div className="card-compact">
                     <div className="font-medium">Cognitive-Affective</div>
@@ -202,7 +202,7 @@ export default function Results() {
                   </div>
                 </>
               )}
-              {assessmentSlug === 'bai' && (
+              {slug === 'bai' && (
                 <>
                   <div className="card-compact">
                     <div className="font-medium">Somatic</div>
@@ -246,13 +246,13 @@ export default function Results() {
         )}
 
         {/* Additional scores for specific assessments */}
-        {assessmentSlug === 'pss' && scores.percentile && (
+        {slug === 'pss' && scores.percentile && (
           <div className="mt-4">
             <p><strong>Percentile:</strong> {scores.percentile}th percentile compared to general population</p>
           </div>
         )}
 
-        {assessmentSlug === 'qles' && (scores.item_15_score || scores.item_16_score) && (
+        {slug === 'qles' && (scores.item_15_score || scores.item_16_score) && (
           <div className="mt-6">
             <h2 className="text-xl font-medium mb-3">Additional Items</h2>
             {scores.item_15_score && (
