@@ -138,6 +138,7 @@ export default function App({ Component, pageProps }: AppProps) {
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
   const [toasts, setToasts] = useState<Toast[]>([]);
+  const [mounted, setMounted] = useState(false);
 
   // Global toast function (define early to prevent initialization errors)
   const addToast = (message: string, type: Toast['type'] = 'info') => {
@@ -145,17 +146,9 @@ export default function App({ Component, pageProps }: AppProps) {
     setToasts(prev => [...prev, { id, message, type }]);
   };
 
-  // Debug click events
+  // Mount state
   useEffect(() => {
-    const handleClick = (e: MouseEvent) => {
-      console.log('Click detected on:', e.target);
-    };
-    
-    document.addEventListener('click', handleClick);
-    
-    return () => {
-      document.removeEventListener('click', handleClick);
-    };
+    setMounted(true);
   }, []);
 
   // Global loading state management
@@ -256,7 +249,13 @@ export default function App({ Component, pageProps }: AppProps) {
 
         {/* Main Application Content */}
         <div id="main-content" className="min-h-screen">
-          <Component {...pageProps} addToast={addToast} />
+          {mounted ? (
+            <Component {...pageProps} addToast={addToast} />
+          ) : (
+            <div className="min-h-screen bg-yellow-50 flex items-center justify-center">
+              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-slate-600"></div>
+            </div>
+          )}
         </div>
       </ErrorBoundary>
     </>
