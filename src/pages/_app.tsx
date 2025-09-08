@@ -145,6 +145,19 @@ export default function App({ Component, pageProps }: AppProps) {
     setToasts(prev => [...prev, { id, message, type }]);
   };
 
+  // Debug click events
+  useEffect(() => {
+    const handleClick = (e: MouseEvent) => {
+      console.log('Click detected on:', e.target);
+    };
+    
+    document.addEventListener('click', handleClick);
+    
+    return () => {
+      document.removeEventListener('click', handleClick);
+    };
+  }, []);
+
   // Global loading state management
   useEffect(() => {
     const handleStart = () => setIsLoading(true);
