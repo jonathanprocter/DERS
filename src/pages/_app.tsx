@@ -206,6 +206,7 @@ export default function App({ Component, pageProps }: AppProps) {
       }, 4000);
       return () => clearTimeout(timer);
     }
+    return undefined;
   }, [toasts]);
 
   // Enhanced error boundary reset
