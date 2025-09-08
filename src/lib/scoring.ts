@@ -157,53 +157,51 @@ export interface DERSScores {
   total: number;
 }
 
-export function calculateDERSScores(answers: Record<string, number>): DERSScores {
-  // Ensure answers is not null/undefined
+export function calculateDERSScores(answers: Record<string, number>): any {
   if (!answers || typeof answers !== 'object') {
     return {
-      nonacceptance: 0,
-      goals: 0,
-      impulse: 0,
-      awareness: 0,
-      strategies: 0,
-      clarity: 0,
-      total: 0
+      total: 0,
+      interpretation: 'No responses provided',
+      severity: 'low'
     };
   }
 
-  const reversedItems = [1, 2, 6, 7, 8, 10, 17, 20, 22, 24, 34];
+  // DERS-16 reverse scored items: 2, 6, 7, 8, 10
+  const reverseItems = [2, 6, 7, 8, 10];
+  let total = 0;
 
-  // Convert answers and apply reverse scoring
-  const processedAnswers: Record<number, number> = {};
-  Object.entries(answers).forEach(([key, value]) => {
-    const itemNum = parseInt(key);
-    if (isNaN(itemNum) || isNaN(value)) return; // Skip invalid entries
-
-    if (reversedItems.includes(itemNum)) {
-      // Reverse score: 1->5, 2->4, 3->3, 4->2, 5->1
-      processedAnswers[itemNum] = 6 - value;
-    } else {
-      processedAnswers[itemNum] = value;
+  for (let i = 1; i <= 16; i++) {
+    const key = `q${i}`;
+    let value = answers[key] || answers[i] || 0;
+    
+    if (reverseItems.includes(i)) {
+      value = 6 - value; // Reverse score (1->5, 2->4, 3->3, 4->2, 5->1)
     }
-  });
+    
+    total += value;
+  }
 
-  const nonacceptance = (processedAnswers[1] || 0) + (processedAnswers[2] || 0) + (processedAnswers[3] || 0) + (processedAnswers[4] || 0) + (processedAnswers[5] || 0);
-  const goals = (processedAnswers[6] || 0) + (processedAnswers[7] || 0) + (processedAnswers[8] || 0) + (processedAnswers[9] || 0) + (processedAnswers[10] || 0);
-  const impulse = (processedAnswers[11] || 0) + (processedAnswers[12] || 0) + (processedAnswers[13] || 0) + (processedAnswers[14] || 0) + (processedAnswers[15] || 0);
-  const awareness = (processedAnswers[16] || 0) + (processedAnswers[17] || 0) + (processedAnswers[18] || 0) + (processedAnswers[19] || 0) + (processedAnswers[20] || 0);
-  const strategies = (processedAnswers[21] || 0) + (processedAnswers[22] || 0) + (processedAnswers[23] || 0) + (processedAnswers[24] || 0) + (processedAnswers[25] || 0);
-  const clarity = (processedAnswers[26] || 0) + (processedAnswers[27] || 0) + (processedAnswers[28] || 0) + (processedAnswers[29] || 0) + (processedAnswers[30] || 0) + (processedAnswers[31] || 0) + (processedAnswers[32] || 0) + (processedAnswers[33] || 0) + (processedAnswers[34] || 0);
-
-  const total = nonacceptance + goals + impulse + awareness + strategies + clarity;
+  let interpretation: string;
+  let severity: string;
+  
+  if (total <= 32) {
+    interpretation = 'Low emotion regulation difficulties';
+    severity = 'low';
+  } else if (total <= 48) {
+    interpretation = 'Moderate emotion regulation difficulties';
+    severity = 'moderate';
+  } else if (total <= 64) {
+    interpretation = 'High emotion regulation difficulties';
+    severity = 'high';
+  } else {
+    interpretation = 'Very high emotion regulation difficulties';
+    severity = 'very_high';
+  }
 
   return {
-    nonacceptance,
-    goals,
-    impulse,
-    awareness,
-    strategies,
-    clarity,
-    total
+    total,
+    interpretation,
+    severity
   };
 }
 

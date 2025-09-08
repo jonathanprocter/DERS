@@ -27,6 +27,7 @@ export default function Results() {
       }
 
       setSlug(assessmentSlug);
+      setMounted(true);
     }
   }, []);
 
