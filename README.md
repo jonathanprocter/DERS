@@ -66,5 +66,6 @@ https://<your-username>.github.io/<your-repo-name>/
 2. Open the **Secrets** (lock icon) and add:
    - `OPENAI_API_KEY` = your key
    - optional: `REPORT_MODEL` = `gpt-4o-mini`
-3. Click **Run**. Replit will start Next.js at the assigned URL.
+3. Click **Run**. Replit sets the `PORT` environment variable automatically and the app binds to it.
+   - No need to pass `--port`; `npm run dev` handles this.
    - The API route `/api/generate-report` will use your secret to generate narratives.
